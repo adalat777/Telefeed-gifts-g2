@@ -57,14 +57,35 @@ r = subprocess.run(["swift", os.path.join(HERE, "findrect.swift"), "/tmp/tf_film
 CROP = r if len(r) == 4 else ["36", "187", "2808", "1580"]
 print("кадр фильма на экране:", " ".join(CROP), flush=True)
 rec = subprocess.Popen(["screencapture", "-v", "-V" + str(length), mov])
-for _ in range(3):                        # before the film starts — keep Safari in front
-    time.sleep((WAIT - 2) / 3)
-    subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'])
+STOP = "/tmp/tf_film_stop"                # owner 28.11: «стоп» → Claude creates this file and the recording stops at once
+if os.path.exists(STOP):
+    os.remove(STOP)
+
+
+def front():
+    out = subprocess.run(["lsappinfo", "info", "-only", "name", subprocess.run(["lsappinfo", "front"], capture_output=True,
+                         text=True).stdout.strip()], capture_output=True, text=True).stdout
+    return out.split("=")[-1].strip().strip('"')
+
+
 print("пишу", mov, "—", length, "с, не трогайте Мак", flush=True)
-while rec.poll() is None:                 # 28.11: something else came to the front mid-film (a chat, a notification) — Safari back
-    time.sleep(4)
-    subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'], capture_output=True)
+time.sleep(2)
+stopped = ""
+# owner 28.11 RULE: never pull Safari back by force. If the owner leaves the film's browser, he means STOP — end the
+# recording at once and do not make the video; the same when he says «стоп» (the stop file)
+while rec.poll() is None:
+    time.sleep(0.5)
+    if os.path.exists(STOP):
+        stopped = "владелец сказал «стоп»"
+    elif front() != "Safari":
+        stopped = f"вы перешли в «{front()}» — значит, стоп"
+    if stopped:
+        rec.terminate()
+        break
 subprocess.run(["osascript", "-e", 'tell application "Safari" to close front document'])
+if stopped:
+    print("ЗАПИСЬ ОСТАНОВЛЕНА:", stopped, "— видео не собираю", flush=True)
+    sys.exit(2)
 subprocess.run(["swift", os.path.join(HERE, "mux2.swift"), mov, plan_path, out, *CROP], check=True,
                env=dict(os.environ, DRAFT="1" if DRAFT else "0"))
 print(json.dumps({"mov": mov, "plan": plan_path, "out": out}))
