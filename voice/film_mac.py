@@ -30,7 +30,7 @@ if os.path.exists(extra):
     plan["lines"].append({"file": extra, "start_ms": start[9] + 11000})
 plan_path = os.path.join(d, "plan3.json")
 json.dump(plan, open(plan_path, "w"))
-WAIT = 16                                    # the lens loads its deals before the film starts
+WAIT = 45                                    # the lens loads its deals before the film starts
 # 28.11: TeleFeed through the film proxy (English text, the gift window shows up complete, scrolls) — tfproxy.py on :8082
 import urllib.request
 PX = 8083 if RU else 8082

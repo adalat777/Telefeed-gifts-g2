@@ -403,8 +403,8 @@ at(6,300,()=>{lock=false;key('d');cap('2× TAP','Back to the feed')})
 at(7,0,()=>{scene('bgBeach');document.body.className='pov';cap('','On the beach — a great deal floats up in front of your eyes')})
 at(7,3000,()=>{key('ArrowUp')})
 // 10 · TeleFeed is opened in advance, out of sight, on the gift that is on the lens — when the phone opens it, all is ready
-at(7,4200,()=>{lock=true;card();const d=deals[di];tfReadyAt=0;if(d)$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d.id)})   // 17 · the gift window gets ready while we are on the beach
-at(8,0,()=>{lock=true;scene('bgPhone','phoneS');document.body.className='phone';chat('TeleGift','bot');pane('paneBot');cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('botMsg').classList.add('on'),700)})
+at(7,4200,()=>{lock=true;card()})
+at(8,0,()=>{lensMsg({tgPause:true});const d0=deals[di];tfReadyAt=0;if(d0)$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d0.id);lock=true;scene('bgPhone','phoneS');document.body.className='phone';chat('TeleGift','bot');pane('paneBot');cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('botMsg').classList.add('on'),700)})
 at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps')})
 at(9,600,()=>{const b=$('b2');if(b)finger(b)})
 at(9,1400,()=>{const d=deals[di];const sp=$('tfSplash');sp.src=TF+'/?gift='+encodeURIComponent(d?d.id:'');sp.classList.add('on');$('tfApp').classList.add('on');$('lensBox').classList.remove('on')})   // 17 · the real splash, fresh
@@ -437,8 +437,11 @@ addEventListener('message',(ev)=>{const m=ev.data||{},d=m.tgDeal
   // 17 · the splash is over → the window that was prepared on the beach is already complete: show it at once
   if(m.tfSplashGone&&ev.source===$('tfSplash').contentWindow){const sp=$('tfSplash');sp.classList.remove('on');setTimeout(()=>{sp.src='about:blank'},400)}
   if(m.tfReady&&ev.source===$('tfFrame').contentWindow&&!tfReadyAt)tfReadyAt=performance.now()})
+function lensMsg(m){try{$('lens').contentWindow.postMessage(m,'*')}catch{}}
+// 2 · before the film: every frame of the first gifts ready; during it — nothing heavy in the lens's background
+setTimeout(()=>lensMsg({tgWarm:10}),5000)
 let timers=[]
-async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none'
+async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none';lensMsg({tgQuiet:true})
   try{const r=await fetch(API+'/signals?limit=60&minutes=60');deals=(await r.json()).items||[]}catch{}
   di=0;setSetup();$('mark').style.display='none';const FROM=+(new URLSearchParams(location.search).get('from')||0),off=START[FROM]||0   // ?from=N — preview from scene N
   for(const[ms,f]of T)if(ms>=off)timers.push(setTimeout(f,ms-off))}

@@ -349,6 +349,7 @@ async function playModel(d: Deal) {
   for (;;) {
     if (deals[idx]?.id !== d.id || !animView() || asleep || (confirmDeal && Date.now() < confirmUntil)) break
     if (animOnce && performance.now() - start >= dur) break      // the user chose "once" in the bot's /settings
+    if (lensPaused) { await new Promise((res) => setTimeout(res, 50)); continue }   // the film: hold the picture
     const t0 = performance.now()
     animStep = i; animOnly = true; paint(); animOnly = false; shown++
     if (window.parent !== window) window.parent.postMessage({ tgFrame: { id: d.id, f: i / frames.length } }, '*')   // the film's colour card plays in step
@@ -1454,8 +1455,28 @@ function fullStep(dir: 1 | -1) {
 // so it starts right away when you get there
 let prefetching = false
 const PREFETCH_AHEAD = 5
+// the jury film (film.html around the browser demo) — owner 28.11 «no motion artifacts»: before the film every frame of the
+// first gifts is prepared (tgWarm); while the film runs nothing heavy happens in the background (tgQuiet); in a scene where
+// the page loads TeleFeed the lens holds its picture (tgPause)
+let filmQuiet = false, lensPaused = false
+if (window.parent !== window) addEventListener('message', async (ev) => {
+  const m = ev.data || {}
+  if ('tgQuiet' in m) filmQuiet = !!m.tgQuiet
+  if ('tgPause' in m) lensPaused = !!m.tgPause
+  if (m.tgWarm) {
+    let ok = 0
+    for (const d of deals.slice(0, m.tgWarm)) {
+      if (d.sold) continue
+      const fr = await modelFrames(d.id)
+      while (fr && fr.some((f) => !f)) await new Promise((res) => setTimeout(res, 50))   // every frame, not just half
+      loadFull(d); ok++
+    }
+    window.parent.postMessage({ tgWarmed: ok }, '*')
+  }
+})
+
 async function prefetchFrames() {
-  if (prefetching) return
+  if (prefetching || filmQuiet) return
   prefetching = true
   try {
     for (let k = 0; k < PREFETCH_AHEAD; k++) {     // 28.11 owner: «after Up the gift thinks long» — ready before you swipe
