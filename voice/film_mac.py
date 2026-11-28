@@ -16,12 +16,12 @@ lines = json.load(open(os.path.join(d, "lines.json")))
 secs = [x["sec"] for x in lines]
 # the same timeline as film.html (PAD, MIN, EXTRA) — each line starts 0.2 s into its scene
 PAD = 700
-MIN = [3200, 0, 4800, 0, 0, 0, 0, 6500, 0, 19000, 9600, 8800, 1100]
+MIN = [3200, 0, 4800, 0, 0, 0, 0, 6500, 0, 19000, 9600, 8800, 5600]
 EXTRA = [0, 1200, 600, 0, 600, 600, 0, 0, 600, 0, 600, 600, 0]
 assert len(secs) == len(MIN), f"нужно {len(MIN)} фраз, в lines.json — {len(secs)}"
 start, acc = [], 0
 for i, s in enumerate(secs):
-    start.append(acc); acc += MIN[i] if i == len(secs) - 1 else max(MIN[i], s * 1000 + PAD + EXTRA[i])   # final card short
+    start.append(acc); acc += max(MIN[i], s * 1000 + PAD + EXTRA[i])
 ms = acc + 300
 plan = {"ms": ms, "lines": [{"file": x["file"], "start_ms": start[i] + 200} for i, x in enumerate(lines)]}
 # 28.11: a second line in the TeleFeed scene — when the gift's full info shows up (film.html: at(9, 10900))
