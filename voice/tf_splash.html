@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 28.11 jury film: TeleFeed's ORIGINAL splash alone (owner: «instead of the long white screen — the app's own splash,
+     downloaded ahead so nothing loads»). Served by tfproxy.py at /__splash.html: everything is loaded and warmed before the
+     film; {tfSplashGo} plays it from the first frame, it then holds its last frame (the film shows the gift window when ready) -->
+<link rel="stylesheet" href="/style.css">
+<style>html,body{margin:0;height:100%;overflow:hidden}#splash{position:fixed;inset:0}</style>
+<script src="/splash-golden.js"></script><script src="/splash-fall.js"></script>
+</head><body>
+<div id="splash" class="splash golden" aria-hidden="true"></div>
+<script>
+addEventListener('load', () => {
+  // warm it once out of sight: pictures decoded, the code compiled — the real start then has no hitch
+  const w = document.createElement('div'); w.className = 'splash golden'; w.style.visibility = 'hidden'
+  document.body.appendChild(w); window.splashFall(w)
+  setTimeout(() => { w.remove(); parent.postMessage({ tfSplashReady: true }, '*') }, 1500)
+})
+let started = false
+addEventListener('message', (e) => {
+  if (!e.data || !e.data.tfSplashGo || started) return
+  started = true
+  const ms = window.splashFall(document.getElementById('splash'))
+  setTimeout(() => parent.postMessage({ tfSplashDone: true }, '*'), ms)
+})
+</script></body></html>

@@ -2,6 +2,15 @@
 //  · English text (the jury is international)   · the gift's full info appears at once, when it is fully drawn
 //  · on the film's command it scrolls down through everything (postMessage {tfScroll: ms})
 ;(() => {
+  // 28.11 the film's self-check: TeleFeed is opened before the film starts; its live stream (new lots every second) kept it
+  // busy in the background and made the film jerk — in the film it gets a silent stream (the gift window works by itself)
+  // its periodic refreshes (status every 5 s, collections, profile…) also jerked the film — once the gift window is complete
+  // they are all stopped (filmQuiet below); nothing else is needed for the film
+  const realSI = window.setInterval.bind(window), slow = new Set()
+  let filmQuiet = false
+  window.setInterval = (f, ms, ...a) => { if (filmQuiet && ms >= 1000) return 0; const id = realSI(f, ms, ...a); if (ms >= 1000) slow.add(id); return id }
+  window.__filmQuiet = () => { filmQuiet = true; slow.forEach((id) => clearInterval(id)); slow.clear() }
+  window.EventSource = class { constructor() { this.readyState = 1 } close() {} addEventListener() {} removeEventListener() {} }
   const DICT = [
     [/Полная информация о подарке/g, 'Full gift info'],
     [/История продаж: /g, 'Sales history: '],
@@ -73,6 +82,7 @@
     if (calm >= 4 || Date.now() - seenAt > 15000) {
       clearInterval(tick)
       document.documentElement.classList.add('film-ready')
+      setTimeout(() => window.__filmQuiet(), 1500)   // after the last pictures have come in
       parent.postMessage({ tfReady: true }, '*')
     }
   }, 200)

@@ -243,7 +243,7 @@
   #beachV{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;filter:brightness(.6) saturate(1.15) contrast(1.05)}
   #bgBeach .dusk{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,40,.62) 0%,rgba(30,20,60,.35) 38%,rgba(0,0,0,0) 60%,rgba(0,0,0,.25) 100%)}
   #tfApp{z-index:20}
-  #tfSplash{position:absolute;left:0;top:108px;width:382px;height:701px;border:0;transform-origin:0 0;transform:scale(1.1257);background:#fff;opacity:0;pointer-events:none;transition:opacity .25s ease}
+  #tfSplash{position:absolute;left:0;top:108px;width:382px;height:701px;border:0;transform-origin:0 0;transform:scale(1.1257);background:#fff;opacity:0;pointer-events:none;transition:opacity .35s ease}
   #tfSplash.on{opacity:1}
   #tfWarm{position:absolute;left:-2000px;top:0;width:382px;height:701px;border:0;opacity:0}
   #play{position:fixed;right:16px;bottom:16px;z-index:9;font:600 16px system-ui;padding:10px 18px;border-radius:999px;border:0;background:#4338ca;color:#fff;cursor:pointer}
@@ -417,7 +417,7 @@ LINE.forEach((sec,i)=>{START.push(acc);acc+=Math.max(MIN[i]||0,sec*1000+PAD+(EXT
 window.FILM_MS=acc+300
 const T=[]
 const START9_SCROLL=12200   // the gift window is ready by then (it shows up only complete) — then it scrolls down through everything
-let tfReadyAt=0
+let tfReadyAt=0,tfPre=''
 function scrollTF(){const go=()=>$('tfFrame').contentWindow.postMessage({tfScroll:5200},'*')
   if(tfReadyAt)go();else{const t0=performance.now(),w=setInterval(()=>{if(tfReadyAt||performance.now()-t0>4000){clearInterval(w);setTimeout(go,tfReadyAt?600:0)}},100)}}
 const at=(i,dt,f)=>T.push([START[i]+dt,f])
@@ -434,10 +434,11 @@ at(7,0,()=>{scene('bgBeach');document.body.className='pov';cap('','On the beach 
 at(7,3000,()=>{key('ArrowUp')})
 // 10 · TeleFeed is opened in advance, out of sight, on the gift that is on the lens — when the phone opens it, all is ready
 at(7,4200,()=>{lock=true;card()})
-at(8,0,()=>{lensMsg({tgPause:true});const d0=deals[di];tfReadyAt=0;if(d0)$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d0.id);lock=true;scene('bgPhone','phoneS');document.body.className='phone';chat('TeleGift','bot');pane('paneBot');cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('botMsg').classList.add('on'),700)})
+at(8,0,()=>{   // 28.11 owner: the lens keeps moving here too (TeleFeed is opened before the film now, nothing heavy happens)
+  const d0=deals[di];if(probeOn)PS.pre=[tfPre,d0&&d0.id];if(d0&&d0.id!==tfPre){tfReadyAt=0;$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d0.id)}lock=true;scene('bgPhone','phoneS');document.body.className='phone';chat('TeleGift','bot');pane('paneBot');cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('botMsg').classList.add('on'),700)})
 at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps')})
 at(9,600,()=>{const b=$('b2');if(b)finger(b)})
-at(9,1400,()=>{const d=deals[di];const sp=$('tfSplash');sp.src=TF+'/?gift='+encodeURIComponent(d?d.id:'');sp.classList.add('on');$('tfApp').classList.add('on');$('lensBox').classList.remove('on')})   // 17 · the real splash, fresh
+at(9,1400,()=>{const sp=$('tfSplash');sp.classList.add('on');sp.contentWindow.postMessage({tfSplashGo:true},'*');$('tfApp').classList.add('on');$('lensBox').classList.remove('on')})   // 17 · the real splash, fresh
 at(9,START9_SCROLL,()=>{scrollTF(START9_SCROLL)})
 // 10 · a deal shared to a friend: my message «via @bot» with «Open in TeleFeed» (link with MY referral) → tap → TeleFeed on the gift
 at(10,0,()=>{cap('SHARE','Send a deal to a friend — with your referral link');$('tfApp').classList.remove('on');chat('Alex','online','linear-gradient(135deg,#f9a03f,#e3506b)');pane('paneAlex')})
@@ -445,7 +446,7 @@ at(10,500,()=>$('shMsg').classList.add('on'))
 at(10,2200,()=>{$('refInfo').classList.add('on')})
 at(10,3700,()=>{const b=$('shBtn');if(b)finger(b,()=>{$('tfFrame').contentWindow.postMessage({tfTop:1},'*');$('tfApp').classList.add('on')})})
 // 11 · /settings: the bot answers with its keyboard; the user picks — the same message updates, «Saved» shows up
-at(11,0,()=>{cap('/settings','You choose what reaches your glasses');$('refInfo').classList.remove('on');$('tfApp').classList.remove('on');setTimeout(()=>$('tfFrame').src='about:blank',700);chat('TeleGift','bot');setSetup();pane('paneSet');setTimeout(()=>$('setCmd').classList.add('on'),200);setTimeout(()=>$('setMsg').classList.add('on'),900)})
+at(11,0,()=>{cap('/settings','You choose what reaches your glasses');$('refInfo').classList.remove('on');$('tfApp').classList.remove('on');chat('TeleGift','bot');setSetup();pane('paneSet');setTimeout(()=>$('setCmd').classList.add('on'),200);setTimeout(()=>$('setMsg').classList.add('on'),900)})
 at(11,2300,()=>pick('kx3',()=>{ST.x=3}))
 at(11,4000,()=>pick('km10',()=>{ST.min=10}))
 at(11,5700,()=>pick('kq1',()=>{ST.quiet=[23,8]}))
@@ -464,7 +465,9 @@ addEventListener('message',(ev)=>{const m=ev.data||{},d=m.tgDeal
   const f=m.tgFrame   // 5 · the lens painted frame f (0..1) of this gift — the colour card shows the same frame
   if(f&&f.cost)lensLag=Math.min(120,Math.max(0,f.cost))   // the lens shows a frame ~this much later: the card waits the same
   // 17 · the splash is over → the window that was prepared on the beach is already complete: show it at once
-  if(m.tfSplashGone&&ev.source===$('tfSplash').contentWindow){const sp=$('tfSplash');sp.classList.remove('on');setTimeout(()=>{sp.src='about:blank'},400)}
+  // 17 · the original splash (prepared ahead) has played → it holds its last frame until the gift window is complete, then the window
+  if(m.tfSplashDone&&ev.source===$('tfSplash').contentWindow){const sp=$('tfSplash'),t0=performance.now()
+    const w=setInterval(()=>{if(tfReadyAt||performance.now()-t0>12000){clearInterval(w);sp.classList.remove('on')}},50)}
   if(m.tfReady&&ev.source===$('tfFrame').contentWindow&&!tfReadyAt)tfReadyAt=performance.now()})
 function lensMsg(m){try{$('lens').contentWindow.postMessage(m,'*')}catch{}}
 // 2 · before the film: every frame of the first gifts ready; during it — nothing heavy in the lens's background
@@ -497,7 +500,7 @@ function probeEnd(){probeOn=false
   const rep={lens_frames:PS.lens.length,lens_gap_med:q(.5),lens_gap_p95:q(.95),lens_gap_max:q(1),lens_gaps_over_150:g.filter((x)=>x>150).length,
     switch_to_first_frame:PS.sw,card_samples:PS.card.length,card_black:PS.card.filter((c)=>c[3]===0).length,card_no_anim:PS.card.filter((c)=>c[2]<0).length,
     card_frozen:PS.card.filter((c,i)=>i&&c[4]&&PS.card[i-1][4]&&c[1]===PS.card[i-1][1]&&c[2]===PS.card[i-1][2]).length,
-    page_hitches_over_50:PS.raf.filter((x)=>x[1]>50).length,page_hitch_max:Math.max(0,...PS.raf.map((x)=>x[1])),key:PS.key,paint:PS.paint,raf:PS.raf.slice(0,40),card:PS.card,lens:PS.lens}
+    page_hitches_over_50:PS.raf.filter((x)=>x[1]>50).length,page_hitch_max:Math.max(0,...PS.raf.map((x)=>x[1])),key:PS.key,paint:PS.paint,pre:PS.pre,raf:PS.raf.slice(0,40),card:PS.card,lens:PS.lens}
   fetch(TF+'/__stats',{method:'POST',body:JSON.stringify(rep)}).catch(()=>{})}
 addEventListener('message',(ev)=>{if(!probeOn)return;const m=ev.data||{}
   if(m.tgPaint)PS.paint.push([Math.round(performance.now()-probeT0),m.tgPaint])
@@ -512,11 +515,18 @@ const AUTO=new URLSearchParams(location.search).get('auto')
 if(AUTO!==null){$('play').style.display='none';$('prep').style.display='flex'
   let started=false
   const go=()=>{if(started)return;started=true;$('prep').style.display='none';if(!PROBE)$('mark').style.display='block'
-    if(PROBE){run();probeT0=probeStart();setTimeout(probeEnd,START[5]+500);return}
+    if(PROBE){run();probeT0=probeStart();setTimeout(probeEnd,(+new URLSearchParams(location.search).get('probe')||0)?START[+new URLSearchParams(location.search).get('probe')]+500:START[5]+500);return}
     setTimeout(()=>{$('mark').style.display='none';run()},5000)}
-  addEventListener('message',async(e)=>{if(e.data&&e.data.tgWarmed!==undefined){await cardPrebuild(e.data.ids||[]);go()}})
+  addEventListener('message',async(e)=>{if(e.data&&e.data.tgWarmed!==undefined){const ids=e.data.ids||[]
+    // TeleFeed with the beach gift (the 4th of the frozen list: 2 swipes + 1 on the beach) is opened NOW, before the film —
+    // opening it during the film jerked the bot message and the splash
+    if(ids[3]){tfPre=ids[3];tfReadyAt=0;$('tfFrame').src=TF+'/?gift='+encodeURIComponent(ids[3])}
+    await cardPrebuild(ids)
+    const w0=performance.now();while(tfPre&&!tfReadyAt&&performance.now()-w0<25000)await new Promise((r)=>setTimeout(r,100))
+    go()}})
   setTimeout(()=>{const w=$('lens').contentWindow;if(w&&!w.__deal)key('Enter')},1200)   // the pairing code screen — skip it
   setTimeout(()=>lensMsg({tgWarm:10}),2500)
+  $('tfSplash').src=TF+'/__splash.html'   // the original TeleFeed splash, loaded and warmed before the film
   setTimeout(go,(+AUTO||45)*1000)}
 </script>
 </body></html>

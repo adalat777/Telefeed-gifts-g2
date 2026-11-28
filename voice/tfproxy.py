@@ -23,10 +23,11 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def go(self):
-        if self.path.startswith("/__film.js"):
-            b = open(os.path.join(HERE, "tf_film.js"), "rb").read()
+        if self.path.startswith("/__film.js") or self.path.startswith("/__splash.html"):
+            sp = self.path.startswith("/__splash.html")
+            b = open(os.path.join(HERE, "tf_splash.html" if sp else "tf_film.js"), "rb").read()
             self.send_response(200)
-            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Content-Type", "text/html; charset=utf-8" if sp else "application/javascript; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(b)))
             self.end_headers()
