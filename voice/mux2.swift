@@ -55,7 +55,7 @@ Task {
       let md = CMTimeGetSeconds(try! await m.load(.duration)); var at0 = 0.0
       while at0 < ms { let len = min(md, ms - at0)
         try? cm.insertTimeRange(CMTimeRange(start: .zero, duration: CMTime(seconds: len, preferredTimescale: 600)), of: mt, at: CMTime(seconds: at0, preferredTimescale: 600)); at0 += len }
-      let hi = Float(env["MUSIC_PAUSE"].flatMap(Double.init) ?? 0.30), lo = Float(env["MUSIC_UNDER"].flatMap(Double.init) ?? 0.10)
+      let hi = Float(env["MUSIC_PAUSE"].flatMap(Double.init) ?? 0.20), lo = Float(env["MUSIC_UNDER"].flatMap(Double.init) ?? 0.10)
       var speech: [(Double, Double)] = []
       for l in plan["lines"] as! [[String: Any]] {
         let st = (l["start_ms"] as! NSNumber).doubleValue / 1000
