@@ -65,7 +65,12 @@ if not CROP:
     print("не дождался фиолетового экрана — запись не начинаю", flush=True)
     sys.exit(3)
 print("кадр фильма на экране:", " ".join(CROP), flush=True)
-rec = subprocess.Popen(["screencapture", "-v", "-V" + str(length), mov])
+# our own recorder (voice/rec.swift, ScreenCaptureKit): what was recorded is kept even when the recording is stopped
+REC = "/tmp/tf_rec"
+if not os.path.exists(REC) or os.path.getmtime(REC) < os.path.getmtime(os.path.join(HERE, "rec.swift")):
+    subprocess.run(["swiftc", "-O", os.path.join(HERE, "rec.swift"), "-o", REC], capture_output=True)
+rec = subprocess.Popen([REC, mov, str(length), "/tmp/tf_film_stop"]) if os.path.exists(REC) else \
+    subprocess.Popen(["screencapture", "-v", "-V" + str(length), mov])
 STOP = "/tmp/tf_film_stop"                # owner 28.11: «стоп» → Claude creates this file and the recording stops at once
 if os.path.exists(STOP):
     os.remove(STOP)
