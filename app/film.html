@@ -312,7 +312,7 @@ async function cardLottie(d){if(!window.lottie||cardAnimId===d.id)return
   cardAnimId=d.id;if(cardAnim){cardAnim.destroy();cardAnim=null}
   try{const r=await fetch(`/frag/gift/${String(d.id).toLowerCase()}.lottie.json`);if(!r.ok||cardAnimId!==d.id)return
     const data=await r.json();if(cardAnimId!==d.id)return
-    cardAnim=lottie.loadAnimation({container:$('cardLot'),renderer:'svg',loop:true,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid slice'}})
+    cardAnim=lottie.loadAnimation({container:$('cardLot'),renderer:'canvas',loop:true,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid slice'}})
     cardAnim.addEventListener('DOMLoaded',()=>{$('cardImg').style.opacity=0})}catch{}}
 function card(){const d=deals[di];if(!d)return
   $('cardImg').style.opacity=1;$('cardImg').src=img(d.id);$('cardT').innerHTML=`${d.title} <span>#${d.num}</span>`;$('cardS').textContent=`${d.model} · ${d.backdrop}`
@@ -432,9 +432,12 @@ let lock=false   // 28.11 owner: the gift on the card/phone must be the one on t
 addEventListener('message',(ev)=>{const m=ev.data||{},d=m.tgDeal
   if(d&&!lock&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}
   const f=m.tgFrame   // 5 · the lens painted frame f (0..1) of this gift — the colour card shows the same frame
-  if(f&&cardAnim&&f.id===cardAnimId){   // owner 28.11 «no motion artifacts, smooth and in step»: the card plays smoothly by itself
-    const n=cardAnim.totalFrames,tgt=f.f*(n-1),cur=cardAnim.currentFrame   // and is only nudged back when it drifts from the lens
-    let dd=Math.abs(tgt-cur);dd=Math.min(dd,n-dd);if(dd>Math.max(3,n*0.06))cardAnim.goToAndPlay(tgt,true)}
+  if(f&&cardAnim&&f.id===cardAnimId){   // owner 28.11 «smooth and in step»: the card plays by itself at the real speed —
+    // the lens keeps the real speed too now, so they stay together; a gentle speed nudge (never a jump) keeps them aligned
+    const n=cardAnim.totalFrames,tgt=(f.t%1)*(n-1),cur=cardAnim.currentFrame
+    let dd=tgt-cur;if(dd>n/2)dd-=n;if(dd<-n/2)dd+=n
+    if(Math.abs(dd)>n*0.25)cardAnim.goToAndPlay(tgt,true)          // a new gift: one jump to the lens's moment
+    else cardAnim.setSpeed(Math.max(0.85,Math.min(1.15,1+dd/40)))}
   // 17 · the splash is over → the window that was prepared on the beach is already complete: show it at once
   if(m.tfSplashGone&&ev.source===$('tfSplash').contentWindow){const sp=$('tfSplash');sp.classList.remove('on');setTimeout(()=>{sp.src='about:blank'},400)}
   if(m.tfReady&&ev.source===$('tfFrame').contentWindow&&!tfReadyAt)tfReadyAt=performance.now()})

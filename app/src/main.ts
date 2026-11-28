@@ -345,22 +345,28 @@ async function playModel(d: Deal) {
   // A steady pace: the lens takes ~N ms per frame, so we step through the frames with ONE fixed stride (every frame,
   // every 2nd…) at an even rhythm, instead of jumping to "whatever frame the clock says" — that made uneven jumps.
   const dur = frames.dur || 3000, frameMs = dur / frames.length, start = performance.now()
-  let shown = 0, stride = 1, i = 0, costMs = frameMs
+  // 28.11 owner «motion artifacts again»: the cause — when the lens took longer than a frame, the old loop simply played
+  // SLOWER than the original (and the film's colour card, which runs at the real speed, had to jump to catch up).
+  // Now the frame is taken by the CLOCK at the original speed, on an even grid of every `stride`-th frame — if the lens
+  // is slow, frames are skipped evenly instead of the motion slowing down or stuttering
+  let shown = 0, stride = 1, costMs = frameMs, last = -1
   for (;;) {
     if (deals[idx]?.id !== d.id || !animView() || asleep || (confirmDeal && Date.now() < confirmUntil)) break
     if (animOnce && performance.now() - start >= dur) break      // the user chose "once" in the bot's /settings
     if (lensPaused) { await new Promise((res) => setTimeout(res, 50)); continue }   // the film: hold the picture
+    const el = performance.now() - start
+    const i = (Math.floor(el / frameMs / stride) * stride) % frames.length
+    // never a step back (it would look like a twitch): only forward, or the wrap to the start of a new loop
+    if (i === last || (last >= 0 && i < last && last - i < frames.length / 2)) { await new Promise((res) => setTimeout(res, 3)); continue }
+    if (last >= 0 && i < last)                                          // a new loop: pick the stride the lens keeps up with
+      stride = Math.max(1, Math.min(4, Math.ceil((costMs * 1.15) / frameMs)))
+    last = i
     const t0 = performance.now()
     animStep = i; animOnly = true; paint(); animOnly = false; shown++
-    if (window.parent !== window) window.parent.postMessage({ tgFrame: { id: d.id, f: i / frames.length } }, '*')   // the film's colour card plays in step
+    if (window.parent !== window) window.parent.postMessage({ tgFrame: { id: d.id, f: i / frames.length, t: el / dur } }, '*')   // the film's colour card plays in step
     await new Promise((res) => setTimeout(res, 0))
-    while (drawing) await new Promise((res) => setTimeout(res, 4))      // wait until this frame is on the lens
+    while (drawing) await new Promise((res) => setTimeout(res, 3))      // wait until this frame is on the lens
     costMs = 0.8 * costMs + 0.2 * (performance.now() - t0)              // how long the lens takes per frame
-    if (i + stride >= frames.length)                                     // a new loop: pick the stride the lens can keep up with
-      stride = Math.max(1, Math.min(4, Math.ceil(costMs / frameMs)))
-    const wait = stride * frameMs - (performance.now() - t0)
-    if (wait > 0) await new Promise((res) => setTimeout(res, wait))
-    i = (i + stride) % frames.length
   }
   console.log('anim fps', ((1000 * shown) / (performance.now() - start)).toFixed(1), 'of', ((1000 * frames.length) / dur).toFixed(1))
   animated.delete(d.id)

@@ -4,7 +4,7 @@
 Needs: the simulator running (./dev.sh — its Vite serves film.html on :5173), the voice lines (lines.json, 13 lines).
 28.11: the mouse is moved out of the picture first; the film waits on a magenta screen, mux2 starts right after it;
 the crop leaves out the screen's right edge (a stray macOS overlay there); the recording has a few seconds to spare."""
-import json, os, subprocess, sys, time
+import json, os, signal, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 args = [a for a in sys.argv[1:] if a not in ("--draft", "--ru")]
 RU = "--ru" in sys.argv                      # 28.11 owner: a second film in Russian (captions, TeleFeed in Russian)
@@ -90,11 +90,18 @@ while rec.poll() is None:
     elif (fa := front()) and fa != "Safari":
         stopped = f"вы перешли в «{fa}» — значит, стоп"
     if stopped:
-        rec.terminate()
+        rec.send_signal(signal.SIGINT)   # owner 28.11: keep what was recorded up to the stop (for analysis)
+        try:
+            rec.wait(timeout=15)
+        except Exception:
+            rec.terminate()
         break
 subprocess.run(["osascript", "-e", 'tell application "Safari" to close front document'])
 if stopped:
-    print("ЗАПИСЬ ОСТАНОВЛЕНА:", stopped, "— видео не собираю", flush=True)
+    keep = os.path.expanduser(time.strftime("~/Desktop/TeleGift-остановлено-%H%M.mov"))
+    if os.path.exists(mov):
+        os.replace(mov, keep)
+    print("ЗАПИСЬ ОСТАНОВЛЕНА:", stopped, "— ролик не собираю; записанное до остановки:", keep if os.path.exists(keep) else "не сохранилось", flush=True)
     sys.exit(2)
 subprocess.run(["swift", os.path.join(HERE, "mux2.swift"), mov, plan_path, out, *CROP], check=True,
                env=dict(os.environ, DRAFT="1" if DRAFT else "0"))
