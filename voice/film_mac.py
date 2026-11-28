@@ -47,14 +47,23 @@ subprocess.run(["swift", "-e", "import CoreGraphics; CGWarpMouseCursorPosition(C
 subprocess.run(["osascript", "-e", 'tell application "Safari" to activate',
                 "-e", f'tell application "Safari" to make new document with properties {{URL:"{url}"}}',
                 "-e", 'delay 1', "-e", 'tell application "Safari" to set bounds of front window to {0, 25, 1440, 820}'])
-length = int(WAIT + ms / 1000 + 14)
-# where the film is on the screen: the page shows a magenta screen exactly over the film while it waits
-time.sleep(3)
-subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'])
-time.sleep(1)
-subprocess.run(["screencapture", "-x", "/tmp/tf_film_rect.png"])
-r = subprocess.run(["swift", os.path.join(HERE, "findrect.swift"), "/tmp/tf_film_rect.png"], capture_output=True, text=True).stdout.split()
-CROP = r if len(r) == 4 else ["36", "187", "2808", "1580"]
+# the page first prepares the lens (not recorded), then shows the magenta marker for 5 s: as soon as it is on screen we
+# find the film's rectangle there and start recording (owner 28.11: the marker no longer than 5 s)
+length = int(5 + ms / 1000 + 14)
+CROP = None
+FIND = "/tmp/tf_findrect"                 # compiled once: a quick check every 0.6 s
+subprocess.run(["swiftc", "-O", os.path.join(HERE, "findrect.swift"), "-o", FIND], capture_output=True)
+for _ in range(120):
+    time.sleep(0.6)
+    subprocess.run(["screencapture", "-x", "/tmp/tf_film_rect.png"])
+    r = subprocess.run([FIND if os.path.exists(FIND) else "swift", *([] if os.path.exists(FIND) else [os.path.join(HERE, "findrect.swift")]),
+                        "/tmp/tf_film_rect.png"], capture_output=True, text=True).stdout.split()
+    if len(r) == 4:
+        CROP = r
+        break
+if not CROP:
+    print("не дождался фиолетового экрана — запись не начинаю", flush=True)
+    sys.exit(3)
 print("кадр фильма на экране:", " ".join(CROP), flush=True)
 rec = subprocess.Popen(["screencapture", "-v", "-V" + str(length), mov])
 STOP = "/tmp/tf_film_stop"                # owner 28.11: «стоп» → Claude creates this file and the recording stops at once

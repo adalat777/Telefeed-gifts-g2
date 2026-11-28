@@ -282,6 +282,7 @@
   <div class="scene" id="end"><img src="/film/logo-dark.svg" alt=""><h2>TeleGift Glance</h2><p>The world of Telegram gifts — easy and clear</p><p class="gh">github.com/adalat777/Telefeed-gifts-g2 · @telefeedgifts_ai_bot</p><p class="na">Data, not financial advice</p></div>
   <iframe id="tfWarm" src="about:blank"></iframe>
   <div id="mark" style="position:absolute;inset:0;background:#ff00ff;z-index:20;display:none"></div>
+  <div id="prep" style="position:absolute;inset:0;background:#05060d;z-index:21;display:none;align-items:center;justify-content:center;color:#5c6288;font:500 28px -apple-system,system-ui;letter-spacing:.06em">Preparing the film…</div>
   <div id="cap"></div>
 </div>
 <button id="play" onclick="run()">▶ Play</button>
@@ -439,7 +440,6 @@ addEventListener('message',(ev)=>{const m=ev.data||{},d=m.tgDeal
   if(m.tfReady&&ev.source===$('tfFrame').contentWindow&&!tfReadyAt)tfReadyAt=performance.now()})
 function lensMsg(m){try{$('lens').contentWindow.postMessage(m,'*')}catch{}}
 // 2 · before the film: every frame of the first gifts ready; during it — nothing heavy in the lens's background
-setTimeout(()=>lensMsg({tgWarm:10}),5000)
 let timers=[]
 async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none';lensMsg({tgQuiet:true})
   try{const r=await fetch(API+'/signals?limit=60&minutes=60');deals=(await r.json()).items||[]}catch{}
@@ -451,8 +451,16 @@ $('lens').addEventListener('load',()=>{const d=$('lens').contentDocument,st=d.cr
 // ?auto=N — start by itself N seconds after the page opened (recording on the Mac), the Play button hidden
 const AUTO=new URLSearchParams(location.search).get('auto')
 // while waiting — a pure magenta screen: mux2 finds the film's first frame as the first one after it
-if(AUTO!==null){$('play').style.display='none';$('mark').style.display='block';setTimeout(run,(+AUTO||0)*1000)
-  // 28.11: the lens shows the pairing code when this browser is not linked to Telegram — «tap: skip» before the film starts
-  setTimeout(()=>{const w=$('lens').contentWindow;if(w&&!w.__deal)key('Enter')},Math.max(1,(+AUTO||0)-7)*1000)}
+// owner 28.11 «the magenta screen goes on long and nothing happens — 5 s at most»: first the lens prepares every frame
+// (a quiet dark «preparing» screen, not recorded), then the magenta marker for 5 s (the recorder finds the film there and
+// starts), then the film
+if(AUTO!==null){$('play').style.display='none';$('prep').style.display='flex'
+  let started=false
+  const go=()=>{if(started)return;started=true;$('prep').style.display='none';$('mark').style.display='block'
+    setTimeout(()=>{$('mark').style.display='none';run()},5000)}
+  addEventListener('message',(e)=>{if(e.data&&e.data.tgWarmed!==undefined)go()})
+  setTimeout(()=>{const w=$('lens').contentWindow;if(w&&!w.__deal)key('Enter')},1200)   // the pairing code screen — skip it
+  setTimeout(()=>lensMsg({tgWarm:5}),2500)
+  setTimeout(go,(+AUTO||45)*1000)}
 </script>
 </body></html>
