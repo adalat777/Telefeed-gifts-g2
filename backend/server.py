@@ -316,7 +316,7 @@ def on_inline(q):
     except Exception:
         items = []
     res = inline_results(q.get("query", ""), items, (q.get("from") or {}).get("id"))
-    params = {"inline_query_id": q["id"], "results": res, "cache_time": 1, "is_personal": False}
+    params = {"inline_query_id": q["id"], "results": res, "cache_time": 1, "is_personal": True}   # each sender — own referral link
     if not res:
         params["button"] = {"text": "No deals match — open the bot", "start_parameter": "inline"}
     try:
