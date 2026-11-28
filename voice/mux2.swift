@@ -45,6 +45,38 @@ Task {
     let ad = try! await asset.load(.duration)
     try? ca!.insertTimeRange(CMTimeRange(start: .zero, duration: ad), of: at, at: CMTime(value: CMTimeValue((l["start_ms"] as! NSNumber).intValue), timescale: 1000))
   }
+  // 28.11 owner: light background music so the pauses are not silent (MUSIC=<file>): quiet under the voice, a little louder
+  // in the pauses, fades in at the start and out at the end; looped if shorter than the film
+  var mix: AVMutableAudioMix? = nil
+  let env = ProcessInfo.processInfo.environment
+  if !draft, let mp = env["MUSIC"], FileManager.default.fileExists(atPath: mp) {
+    let m = AVURLAsset(url: URL(fileURLWithPath: mp))
+    if let mt = try? await m.loadTracks(withMediaType: .audio).first, let cm = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+      let md = CMTimeGetSeconds(try! await m.load(.duration)); var at0 = 0.0
+      while at0 < ms { let len = min(md, ms - at0)
+        try? cm.insertTimeRange(CMTimeRange(start: .zero, duration: CMTime(seconds: len, preferredTimescale: 600)), of: mt, at: CMTime(seconds: at0, preferredTimescale: 600)); at0 += len }
+      let hi = Float(env["MUSIC_PAUSE"].flatMap(Double.init) ?? 0.30), lo = Float(env["MUSIC_UNDER"].flatMap(Double.init) ?? 0.10)
+      var speech: [(Double, Double)] = []
+      for l in plan["lines"] as! [[String: Any]] {
+        let st = (l["start_ms"] as! NSNumber).doubleValue / 1000
+        let d = CMTimeGetSeconds((try? await AVURLAsset(url: URL(fileURLWithPath: l["file"] as! String)).load(.duration)) ?? .zero)
+        speech.append((st - 0.25, st + d + 0.15))
+      }
+      speech.sort { $0.0 < $1.0 }
+      let p = AVMutableAudioMixInputParameters(track: cm)
+      func ramp(_ from: Float, _ to: Float, _ t0: Double, _ dur: Double) {
+        p.setVolumeRamp(fromStartVolume: from, toEndVolume: to, timeRange: CMTimeRange(start: CMTime(seconds: max(0, t0), preferredTimescale: 600), duration: CMTime(seconds: dur, preferredTimescale: 600))) }
+      ramp(0, hi, 0, 1.2)                                     // fade in
+      var cur = hi, tt = 1.2
+      for (s0, s1) in speech {
+        if s0 - 0.35 > tt { ramp(cur, lo, s0 - 0.35, 0.35); cur = lo; tt = s0 } else { ramp(cur, lo, tt, 0.2); cur = lo; tt += 0.2 }
+        let up = max(tt, s1); if up + 0.5 < ms - 3 { ramp(lo, hi, up, 0.6); cur = hi; tt = up + 0.6 } else { tt = up }
+      }
+      ramp(cur, 0, ms - 3, 3)                                 // fade out
+      mix = AVMutableAudioMix(); mix!.inputParameters = [p]
+      print("музыка:", (mp as NSString).lastPathComponent, "громкость в паузах", hi, "под голосом", lo)
+    }
+  }
   // 2) crop to the film and scale to 1920×1080
   let vc = AVMutableVideoComposition(); vc.renderSize = CGSize(width: outW, height: outH); vc.frameDuration = CMTime(value: 1, timescale: 30)
   let ins = AVMutableVideoCompositionInstruction(); ins.timeRange = CMTimeRange(start: .zero, duration: comp.duration)
@@ -54,7 +86,7 @@ Task {
   ins.layerInstructions = [li]; vc.instructions = [ins]
   let out = URL(fileURLWithPath: a[3]); try? FileManager.default.removeItem(at: out)
   let ex = AVAssetExportSession(asset: comp, presetName: draft ? AVAssetExportPreset960x540 : AVAssetExportPresetHighestQuality)!
-  ex.outputURL = out; ex.outputFileType = .mp4; ex.videoComposition = vc
+  ex.outputURL = out; ex.outputFileType = .mp4; ex.videoComposition = vc; if let mix { ex.audioMix = mix }
   await ex.export()
   print(ex.status == .completed ? "готово: \(a[3])" : "ошибка: \(String(describing: ex.error))")
   sem.signal()

@@ -6,8 +6,10 @@ Needs: the simulator running (./dev.sh — its Vite serves film.html on :5173), 
 the crop leaves out the screen's right edge (a stray macOS overlay there); the recording has a few seconds to spare."""
 import json, os, signal, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
-args = [a for a in sys.argv[1:] if a not in ("--draft", "--ru")]
-RU = "--ru" in sys.argv                      # 28.11 owner: a second film in Russian (captions, TeleFeed in Russian)
+args = [a for a in sys.argv[1:] if a not in ("--draft", "--ru") and not a.startswith("--music=")]
+RU = "--ru" in sys.argv
+# 28.11 owner chose the background music: 15-techno-sunrise (ElevenLabs Music); --music=<file> for another one
+MUSIC = next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--music=")), os.path.expanduser("~/Desktop/telegift-voice/music/15-techno-sunrise.mp3"))                      # 28.11 owner: a second film in Russian (captions, TeleFeed in Russian)
 DRAFT = "--draft" in sys.argv                # 28.11 owner: quick previews first — 960×540, no voice; full HD + voice at the end
 name = args[0]
 out = os.path.expanduser(args[1] if len(args) > 1 else "~/Desktop/TeleGift-film.mp4")
@@ -109,5 +111,5 @@ if stopped:
     print("ЗАПИСЬ ОСТАНОВЛЕНА:", stopped, "— ролик не собираю; записанное до остановки:", keep if os.path.exists(keep) else "не сохранилось", flush=True)
     sys.exit(2)
 subprocess.run(["swift", os.path.join(HERE, "mux2.swift"), mov, plan_path, out, *CROP], check=True,
-               env=dict(os.environ, DRAFT="1" if DRAFT else "0"))
+               env=dict(os.environ, DRAFT="1" if DRAFT else "0", MUSIC=MUSIC))
 print(json.dumps({"mov": mov, "plan": plan_path, "out": out}))
