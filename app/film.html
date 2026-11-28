@@ -105,7 +105,6 @@
   /* 28.11 the real TeleFeed mini app (owner: open after the bot's message, the original splash, then the gift's full info) */
   #tfApp{position:absolute;inset:0;background:#000;opacity:0;transform:translateY(60px);transition:all .6s cubic-bezier(.2,.8,.2,1);z-index:5;border-radius:64px;overflow:hidden}
   #tfApp.on{opacity:1;transform:none}
-  #tfApp.out{transform:none;transition:opacity .3s ease}
   #tfApp .mbar{height:96px;background:#16181f;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 14px;font-size:19px;color:#e8eaf3}
   #tfApp .mbar b{font-size:20px}#tfApp .mbar span{color:#6ea8ff}
   #tfFrame{position:absolute;left:0;top:96px;width:390px;height:678px;border:0;transform-origin:0 0;transform:scale(1.1282);background:#0b0b10}
@@ -244,6 +243,8 @@
   #beachV{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;filter:brightness(.6) saturate(1.15) contrast(1.05)}
   #bgBeach .dusk{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,40,.62) 0%,rgba(30,20,60,.35) 38%,rgba(0,0,0,0) 60%,rgba(0,0,0,.25) 100%)}
   #tfApp{z-index:20}
+  /* 28.11: closing — fades out in place (it slid down and its white page flashed as a strip); must come after the rules above */
+  #tfApp.out{transform:none!important;opacity:0!important;transition:opacity .3s ease!important}
   #tfSplash{position:absolute;left:0;top:108px;width:382px;height:701px;border:0;transform-origin:0 0;transform:scale(1.1257);background:#fff;opacity:0;pointer-events:none;transition:opacity .35s ease}
   #tfSplash.on{opacity:1}
   #tfWarm{position:absolute;left:-2000px;top:0;width:382px;height:701px;border:0;opacity:0}
@@ -425,7 +426,7 @@ function markGone(){const m=$('mark');if(m)m.remove()}
 // 28.11 owner «a light ray in one frame near the end»: TeleFeed slid DOWN when it closed and its white page showed as a strip at
 // the bottom of the phone for a frame — now it only fades out, in place
 function tfOff(){const a=$('tfApp');a.classList.add('out');a.classList.remove('on')}
-function tfOn(){const a=$('tfApp');a.classList.remove('out');a.classList.add('on')}
+function tfOn(){const a=$('tfApp');if(a.classList.contains('out')){a.style.transition='none';a.classList.remove('out');void a.offsetWidth;a.style.transition=''}requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add('on')))}
 function scrollTF(){const go=()=>$('tfFrame').contentWindow.postMessage({tfScroll:5200},'*')
   if(tfReadyAt)go();else{const t0=performance.now(),w=setInterval(()=>{if(tfReadyAt||performance.now()-t0>4000){clearInterval(w);setTimeout(go,tfReadyAt?600:0)}},100)}}
 const at=(i,dt,f)=>T.push([START[i]+dt,f])
