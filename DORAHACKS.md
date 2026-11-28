@@ -34,7 +34,7 @@ https://adalat777.github.io/Telefeed-gifts-g2/?demo
 
 ## Demo video
 
-<YouTube link>
+https://youtu.be/rYmDRrlaFl4
 
 ## Telegram bot
 

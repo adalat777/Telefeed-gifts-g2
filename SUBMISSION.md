@@ -10,7 +10,7 @@
 
 **Live browser demo (no glasses needed):** https://adalat777.github.io/Telefeed-gifts-g2/?demo
 
-**Demo video (1.5 min):** <YouTube link>
+**Demo video (1.5 min):** https://youtu.be/rYmDRrlaFl4
 
 ---
 
