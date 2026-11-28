@@ -8,7 +8,7 @@ has to stare at a phone all day. **TeleGift Glance puts the deal in front of you
 that sells far below the usual price of its model + backdrop appears on your G2 glasses. **Hold** sends it to your own
 Telegram chat with **Open gift** and **Open in TeleFeed** buttons, so you can buy it on your phone in two taps.
 
-**Demo video (1.5 min):** https://youtu.be/rYmDRrlaFl4 · **Browser demo:** https://adalat777.github.io/Telefeed-gifts-g2/?demo
+**Demo video (1.5 min):** https://youtu.be/rYmDRrlaFl4 (in Russian: https://youtu.be/hiCqjoj2vWM) · **Browser demo:** https://adalat777.github.io/Telefeed-gifts-g2/?demo
 
 ## How it works
 
