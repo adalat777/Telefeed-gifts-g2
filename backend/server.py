@@ -277,7 +277,7 @@ def ago(sec):
     return f"{sec} s ago" if sec < 60 else f"{sec // 60} min ago" if sec < 3600 else f"{sec // 3600} h ago"
 
 
-def inline_results(query, items):
+def inline_results(query, items, sender=None):
     words = [w for w in re.split(r"\s+", (query or "").lower().replace("#", " ")) if w]
     hits = []
     for it in items:
@@ -294,9 +294,9 @@ def inline_results(query, items):
             continue
         price = f"{it.get('price')} {'⭐' if it.get('cur') == 'STARS' else 'GRAM'}"
         usd = f" ≈${it['usd']}" if it.get("usd") else ""
-        row = [{"text": "🎁 Open gift", "url": f"https://t.me/nft/{slug}"}]
-        if MINIAPP_SHORT and bot_name():
-            row.append({"text": "📱 TeleFeed", "url": f"https://t.me/{bot_name()}/{MINIAPP_SHORT}?startapp=gift_{slug}"})
+        # 28.11 owner: a shared deal opens OUR app on the gift, with the sender's referral code
+        link = app_link(slug, sender) if MINIAPP_SHORT else None
+        row = [{"text": "📱 Open in TeleFeed", "url": link}] if link else [{"text": "🎁 Open gift", "url": f"https://t.me/nft/{slug}"}]
         out.append({
             "type": "article", "id": slug[:64],
             "title": f"{it.get('title')} #{it.get('num')} · ↗ {it.get('x')}×",
@@ -304,7 +304,7 @@ def inline_results(query, items):
                            f"{it.get('model')} · {it.get('backdrop')}",
             "thumbnail_url": f"https://nft.fragment.com/gift/{slug.lower()}.small.jpg",
             "input_message_content": {"message_text": deal_text(it, "via TeleGift · data, not financial advice")
-                                      + f"\nhttps://t.me/nft/{slug}"},
+                                      + f"\n{link or 'https://t.me/nft/' + slug}"},
             "reply_markup": {"inline_keyboard": [row]},
         })
     return out
@@ -315,7 +315,7 @@ def on_inline(q):
         items = signals(200, 24 * 60).get("items", [])
     except Exception:
         items = []
-    res = inline_results(q.get("query", ""), items)
+    res = inline_results(q.get("query", ""), items, (q.get("from") or {}).get("id"))
     params = {"inline_query_id": q["id"], "results": res, "cache_time": 1, "is_personal": False}
     if not res:
         params["button"] = {"text": "No deals match — open the bot", "start_parameter": "inline"}

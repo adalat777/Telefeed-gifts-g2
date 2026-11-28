@@ -123,6 +123,13 @@
   #tfApp{border-radius:72px}
   #tfApp .mbar{height:108px;padding-bottom:14px}
   #tfFrame{top:108px;width:382px;height:701px;transform:scale(1.1257)}
+  #inSent img{display:block;width:330px;height:220px;object-fit:cover}
+  #inSent .tx{padding:10px 14px 4px}
+  #inSent .ln{margin:2px 14px 0;font-size:13px;color:#c7cdff;opacity:0;max-height:0;transition:all .5s;word-break:break-all}
+  #inSent .ln.on{opacity:1;max-height:60px;margin-top:6px}
+  #inSent .ln b{color:#7ef3a0;font-weight:700}
+  #shBtn{margin:10px 12px 12px;background:rgba(255,255,255,.16);border-radius:12px;text-align:center;padding:11px;font-size:16px;font-weight:700;transition:all .3s}
+  #shBtn.press{background:#7ef3a0;color:#0b1020;transform:scale(.97)}
   #play{position:fixed;right:16px;bottom:16px;z-index:9;font:600 16px system-ui;padding:10px 18px;border-radius:999px;border:0;background:#4338ca;color:#fff;cursor:pointer}
 </style></head>
 <body>
@@ -144,9 +151,8 @@
     <div id="tfApp"><div class="mbar"><span>✕ Close</span><b>TeleFeed</b><span>⋯</span></div><iframe id="tfFrame" src="about:blank"></iframe></div>
     <div class="scr" id="inlineS">
       <div class="bub them on" style="top:30px">found anything good today? 👀</div>
-      <div class="bub me" id="inSent" style="top:96px;right:16px"></div>
-      <div class="in-res" id="inRes"></div>
-      <div class="in-bar"><div class="in-box" id="inBox"></div></div>
+      <div class="bub me" id="inSent" style="top:96px;right:16px;width:330px;padding:0;overflow:hidden"></div>
+      <div class="in-bar"><div class="in-box"><span class="caret"></span></div></div>
     </div>
     <div class="scr" id="setS">
       <div class="bub me" id="setCmd" style="top:24px">/settings</div>
@@ -181,20 +187,8 @@ function card(){const d=deals[di];if(!d)return
   $('msgImg').src=img(d.id);$('msgT').innerHTML=`<b>${d.title} #${d.num}</b><br>${d.model} · ${d.backdrop}<br>${$('cardP').textContent} · ↗ ${d.x}× to the top sale`}
 const MK={telegram:'Telegram',mrkt:'MRKT',portals:'Portals',tonnel:'Tonnel',onchain:'On-chain'}
 const priceTxt=(d)=>d.cur==='STARS'?Math.round(d.price).toLocaleString('en')+' ⭐':d.price+' GRAM'
-let inlineWord=''
-function inlineSetup(){   // the friend's chat: search word = the first deal's collection, results — the live deals that match it
-  if(!deals.length)return
-  const cnt={};for(const d of deals){const w=String(d.title).split(' ')[0];cnt[w]=(cnt[w]||0)+1}
-  inlineWord=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]          // the collection with the most live deals → a full list
-  const hits=deals.filter(d=>String(d.title).toLowerCase().includes(inlineWord.toLowerCase())).slice(0,4),d0=hits[0]
-  $('inRes').innerHTML=hits.map(d=>`<div class="in-row"><img src="${img(d.id).replace('.large.','.small.')}" alt=""><div><b>${d.title} #${d.num} · ↗ ${d.x}×</b><small>${priceTxt(d)}${d.usd?' ≈$'+d.usd:''} · ${MK[d.market]||d.market} · ${d.model} · ${d.backdrop}</small></div></div>`).join('')
-  $('inSent').innerHTML=`<span class="via">via @telefeedgifts_ai_bot</span>🎁 ${d0.title} #${d0.num}\n${d0.model} · ${d0.backdrop}\n💰 ${priceTxt(d0)}${d0.usd?' (≈$'+d0.usd+')':''} on ${MK[d0.market]||d0.market}\n📈 ×${d0.x} vs. the top sale`
-  $('inBox').innerHTML='<span class="caret"></span>'}
-function typeInline(){const full='@telefeedgifts_ai_bot '+inlineWord;let i=0
-  const step=()=>{i++;const t=full.slice(0,i),b='@telefeedgifts_ai_bot'
-    $('inBox').innerHTML=(t.length<=b.length?`<span class="bot">${t}</span>`:`<span class="bot">${b}</span>&nbsp;${t.slice(b.length+1)}`)+'<span class="caret"></span>'
-    if(i===full.length)setTimeout(()=>$('inRes').classList.add('on'),250);else timers.push(setTimeout(step,i<21?45:110))}
-  step()}
+function shareSetup(){const d=deals[di];if(!d)return
+  $('inSent').innerHTML=`<img src="${img(d.id)}" alt=""><div class="tx"><span class="via">via @telefeedgifts_ai_bot</span>🎁 ${d.title} #${d.num}\n${d.model} · ${d.backdrop}\n💰 ${priceTxt(d)}${d.usd?' (≈$'+d.usd+')':''} on ${MK[d.market]||d.market} · ↗ ${d.x}×</div><div class="ln" id="shLink">t.me/telefeedgifts_ai_bot/app?startapp=gift_${d.id}<b>_ref_you</b></div><div id="shBtn">📱 Open in TeleFeed</div>`}
 const SET_TXT='⚙️ <b>What your glasses show</b>\n\n• Show deals from: <span id="sx">×1.75 (all)</span>\n• Minimum resell profit: any\n• Marketplaces: all\n• Quiet hours (no pop-ups): <span id="sq">off</span>\n• Gift animation: loops'
 const KB=[['x',['✓ all ×','×2+','×2.5+','×3+','×4+','×5+']],['m',['✓ any $','$2+','$5+','$10+','$25+','$50+']],
   ['k',['✓ Telegram','✓ MRKT','✓ Portals']],['k',['✓ Tonnel','✓ On-chain']],['q',['✓ no quiet hours','quiet 23–8','quiet 0–8','quiet 22–9']],['a',['✓ animation: loop','· animation: once']]]
@@ -221,31 +215,34 @@ at(0,0,()=>{scene('intro');document.body.className='';$('lensBox').classList.rem
 at(1,0,()=>{scene('bgSplit','splitL');$('lensBox').classList.add('on');setTimeout(()=>$('arrow').classList.add('on'),800);cap('LIVE','The best deals in Telegram gifts — in your glasses')})
 at(1,400,()=>key('Enter'))
 at(2,500,()=>{key('ArrowUp');cap('SWIPE ↑','Next gift: the price, and how much cheaper than usual')})
-at(3,1500,()=>{key('Enter');cap('TAP','How rare it is · how many exist')})
+at(3,1500,()=>{lock=true;key('Enter');cap('TAP','How rare it is · how many exist')})
 at(4,400,()=>{key('Enter');cap('TAP','What these gifts sold for')})
 at(5,400,()=>{key('Enter');cap('TAP','Who sells the same gift right now')})
-at(6,300,()=>{key('d');cap('2× TAP','Back to the feed')})
+at(6,300,()=>{lock=false;key('d');cap('2× TAP','Back to the feed')})
 at(7,0,()=>{scene('bgCity');document.body.className='pov';cap('','Out for a walk — a great deal pops up in front of your eyes')})
 at(7,3000,()=>{key('ArrowUp')})
-at(8,0,()=>{scene('bgPhone','phoneS');document.body.className='phone';cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('msg').classList.add('on'),700)})
+at(8,0,()=>{lock=true;card();shareSetup();scene('bgPhone','phoneS');document.body.className='phone';cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('msg').classList.add('on'),700)})
 at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps')})
 at(9,900,()=>$('b2').classList.add('press'))
-at(9,1600,()=>{$('b2').classList.remove('press');const d=deals[di];$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d?d.id:'');$('tfApp').classList.add('on')})
+at(9,1600,()=>{$('b2').classList.remove('press');const d=deals[di];$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d?d.id:'');$('tfApp').classList.add('on');$('lensBox').classList.remove('on')})
 at(9,10900,()=>cap('','Right on the gift you picked on your glasses'))
-// 10 · inline mode: in a chat with a friend type @telefeedgifts_ai_bot <gift> → live deals → tap one → it is sent
-at(10,0,()=>{$('tfApp').classList.remove('on');setTimeout(()=>$('tfFrame').src='about:blank',700);cap('INLINE','Share live deals in any chat');$('msg').classList.remove('on');$('app').classList.remove('on');$('inlineS').classList.add('on');$('nm').innerHTML='Alex<small>online</small>';$('ava').style.background='linear-gradient(135deg,#f59e0b,#ef4444)';$('lensBox').classList.remove('on');document.body.className='phone';typeInline()})
-at(10,3600,()=>{const r=document.querySelector('#inRes .in-row');r&&r.classList.add('press')})
-at(10,4300,()=>{$('inRes').classList.remove('on');$('inBox').innerHTML='<span class="caret"></span>';$('inSent').classList.add('on')})
+// 10 · a deal shared to a friend: the card with «Open in TeleFeed» (link with the sender's referral) → tap → TeleFeed on the gift
+at(10,0,()=>{cap('SHARE','Send a deal to a friend — it opens in TeleFeed with your referral');$('msg').classList.remove('on');$('app').classList.remove('on');$('tfApp').classList.remove('on');$('inlineS').classList.add('on');$('nm').innerHTML='Alex<small>online</small>';$('ava').style.background='linear-gradient(135deg,#f59e0b,#ef4444)';document.body.className='phone'})
+at(10,500,()=>$('inSent').classList.add('on'))
+at(10,2300,()=>$('shLink').classList.add('on'))
+at(10,3400,()=>$('shBtn').classList.add('press'))
+at(10,4000,()=>{$('shBtn').classList.remove('press');$('tfApp').classList.add('on')})
 // 11 · /settings: the bot answers with its keyboard, × and quiet hours get picked
-at(11,0,()=>{cap('/settings','You choose what reaches your glasses');$('inlineS').classList.remove('on');$('nm').innerHTML='TeleGift<small>bot</small>';$('ava').style.background='';$('setS').classList.add('on');setTimeout(()=>$('setCmd').classList.add('on'),200);setTimeout(()=>$('setMsg').classList.add('on'),900)})
+at(11,0,()=>{cap('/settings','You choose what reaches your glasses');$('inlineS').classList.remove('on');$('tfApp').classList.remove('on');setTimeout(()=>$('tfFrame').src='about:blank',700);$('nm').innerHTML='TeleGift<small>bot</small>';$('ava').style.background='';$('setS').classList.add('on');setTimeout(()=>$('setCmd').classList.add('on'),200);setTimeout(()=>$('setMsg').classList.add('on'),900)})
 at(11,2600,()=>pick('x','×3+'))
 at(11,4200,()=>pick('q','quiet 23–8'))
 at(12,0,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');$('setS').classList.remove('on');capOff()})
-addEventListener('message',(ev)=>{const d=ev.data&&ev.data.tgDeal;if(d&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}})
+let lock=false   // 28.11 owner: the gift on the card/phone must be the one on the lens — no swaps while we look at it
+addEventListener('message',(ev)=>{const d=ev.data&&ev.data.tgDeal;if(d&&!lock&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}})
 let timers=[]
 async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none'
   try{const r=await fetch(API+'/signals?limit=60&minutes=60');deals=(await r.json()).items||[]}catch{}
-  di=0;card();inlineSetup();setSetup();$('mark').style.display='none';const FROM=+(new URLSearchParams(location.search).get('from')||0),off=START[FROM]||0   // ?from=N — preview from scene N
+  di=0;card();shareSetup();setSetup();$('mark').style.display='none';const FROM=+(new URLSearchParams(location.search).get('from')||0),off=START[FROM]||0   // ?from=N — preview from scene N
   for(const[ms,f]of T)if(ms>=off)timers.push(setTimeout(f,ms-off))}
 $('lens').addEventListener('load',()=>{const d=$('lens').contentDocument,st=d.createElement('style')
   st.textContent='.pad,.note{display:none!important}html,body{margin:0!important;background:#000!important;height:100%;overflow:hidden}body>div{min-height:0!important;height:100%!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important}.lens-wrap{padding:0!important;border:0!important;background:#000!important;border-radius:0!important;box-shadow:none!important;width:100%!important;max-width:none!important}canvas.lens{width:100%!important;height:auto!important;border-radius:0!important}'

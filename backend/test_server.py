@@ -335,6 +335,26 @@ class TestInline(unittest.TestCase):
         self.assertEqual(len(server.inline_results("", items)), 2)          # sold lots are not offered
 
 
+class InlineRefTest(unittest.TestCase):
+    """28.11 owner: a deal shared in a chat opens OUR app on the gift, with the sender's referral code."""
+
+    def test_shared_deal_opens_telefeed_with_senders_ref(self):
+        saved = (server.MINIAPP_SHORT, server.bot_name, dict(server._refs))
+        try:
+            server.MINIAPP_SHORT = "app"
+            server.bot_name = lambda: "telefeedgifts_ai_bot"
+            server._refs.clear(); server._refs[777] = "abc12"
+            it = {"id": "PlushPepe-412", "title": "Plush Pepe", "num": 412, "model": "Aqua", "backdrop": "Black", "x": 2.1,
+                  "price": 900, "cur": "STARS", "market": "telegram", "seen_s": 5}
+            r = server.inline_results("plush", [it], 777)[0]
+            link = "https://t.me/telefeedgifts_ai_bot/app?startapp=gift_PlushPepe-412_ref_abc12"
+            self.assertEqual(r["reply_markup"]["inline_keyboard"][0][0]["url"], link)
+            self.assertIn(link, r["input_message_content"]["message_text"])
+        finally:
+            server.MINIAPP_SHORT, server.bot_name = saved[0], saved[1]
+            server._refs.clear(); server._refs.update(saved[2])
+
+
 class RefLinkTest(unittest.TestCase):
     """28.11 owner: the gift link sent from the glasses carries the sender's own TeleFeed referral code."""
 
