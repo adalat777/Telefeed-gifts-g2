@@ -15,7 +15,7 @@ lines = json.load(open(os.path.join(d, "lines.json")))
 secs = [x["sec"] for x in lines]
 # the same timeline as film.html (PAD, MIN, EXTRA) — each line starts 0.2 s into its scene
 PAD = 700
-MIN = [3200, 0, 0, 0, 0, 0, 0, 6500, 0, 17400, 7600, 7400, 5600]
+MIN = [3200, 0, 0, 0, 0, 0, 0, 6500, 0, 17400, 9200, 7400, 5600]
 EXTRA = [0, 1200, 600, 0, 600, 600, 0, 0, 600, 0, 600, 600, 0]
 assert len(secs) == len(MIN), f"нужно {len(MIN)} фраз, в lines.json — {len(secs)}"
 start, acc = [], 0

@@ -130,6 +130,14 @@
   #inSent .ln b{color:#7ef3a0;font-weight:700}
   #shBtn{margin:10px 12px 12px;background:rgba(255,255,255,.16);border-radius:12px;text-align:center;padding:11px;font-size:16px;font-weight:700;transition:all .3s}
   #shBtn.press{background:#7ef3a0;color:#0b1020;transform:scale(.97)}
+  /* 28.11 owner: «hint at the referral» — what the sender and the friend get */
+  #refInfo{position:absolute;left:150px;top:300px;width:760px;opacity:0;transform:translateX(-30px);transition:all .7s cubic-bezier(.2,.8,.2,1)}
+  #refInfo.on{opacity:1;transform:none}
+  #refInfo .k{font-size:24px;letter-spacing:.24em;text-transform:uppercase;color:#7ef3a0}
+  #refInfo h3{font-size:56px;margin:14px 0 30px;font-weight:900;line-height:1.08}
+  #refInfo .row{display:flex;align-items:center;gap:22px;margin:18px 0;font-size:34px;font-weight:700}
+  #refInfo .row i{font-style:normal;flex:none;width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:40px;background:rgba(126,243,160,.14)}
+  #refInfo .row small{display:block;font-size:22px;color:#a8b0d6;font-weight:500;margin-top:4px}
   #play{position:fixed;right:16px;bottom:16px;z-index:9;font:600 16px system-ui;padding:10px 18px;border-radius:999px;border:0;background:#4338ca;color:#fff;cursor:pointer}
 </style></head>
 <body>
@@ -143,7 +151,7 @@
     <div id="arrow">→</div>
   </div>
   <div id="lensBox"><div class="tag">what your Even G2 shows</div><iframe id="lens" src="/?demo"></iframe></div>
-  <div class="scene" id="phoneS"><div class="btn" style="left:1061px;top:200px;height:34px"></div><div class="btn" style="left:1061px;top:262px;height:62px"></div><div class="btn" style="left:1061px;top:338px;height:62px"></div><div class="btn" style="left:1527px;top:286px;height:96px"></div><div id="phone"><div class="sb"><span>9:41</span><i><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="17" height="13" viewBox="0 0 17 13"><path d="M8.5 12.5l2.4-2.9a3.6 3.6 0 0 0-4.8 0zM3.6 7.4l1.5 1.8a5.3 5.3 0 0 1 6.8 0l1.5-1.8a7.7 7.7 0 0 0-9.8 0zM.6 3.8l1.5 1.8a10 10 0 0 1 12.8 0l1.5-1.8a12.4 12.4 0 0 0-15.8 0z" fill="#fff"/></svg><span class="bat"></span></i></div>
+  <div class="scene" id="phoneS"><div id="refInfo"><div class="k">your referral link</div><h3>Share a deal —<br>grow together</h3><div class="row"><i>🎁</i><div>Your friend: 3 days free<small>opens the gift in TeleFeed right away</small></div></div><div class="row"><i>＋7</i><div>You: +7 days<small>for every friend who subscribes</small></div></div></div><div class="btn" style="left:1061px;top:200px;height:34px"></div><div class="btn" style="left:1061px;top:262px;height:62px"></div><div class="btn" style="left:1061px;top:338px;height:62px"></div><div class="btn" style="left:1527px;top:286px;height:96px"></div><div id="phone"><div class="sb"><span>9:41</span><i><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="17" height="13" viewBox="0 0 17 13"><path d="M8.5 12.5l2.4-2.9a3.6 3.6 0 0 0-4.8 0zM3.6 7.4l1.5 1.8a5.3 5.3 0 0 1 6.8 0l1.5-1.8a7.7 7.7 0 0 0-9.8 0zM.6 3.8l1.5 1.8a10 10 0 0 1 12.8 0l1.5-1.8a12.4 12.4 0 0 0-15.8 0z" fill="#fff"/></svg><span class="bat"></span></i></div>
     <div class="bar"><div class="ava" id="ava"></div><div class="nm" id="nm">TeleGift<small>bot</small></div></div>
     <div id="chat"><div class="msg" id="msg"><img id="msgImg" alt=""><div class="tx" id="msgT"></div>
       <div class="btns"><div id="b1">🎁 Open gift</div><div id="b2">📱 Open in TeleFeed</div></div></div>
@@ -204,7 +212,7 @@ function scene(...ids){for(const s of document.querySelectorAll('.scene'))s.clas
 const PAD=700
 // 13 scenes: 0 intro · 1 live · 2 swipe · 3–5 tap ×3 · 6 2× tap · 7 street · 8 hold · 9 TeleFeed · 10 inline · 11 /settings · 12 end
 const LINE=(new URLSearchParams(location.search).get('plan')||'1.4,6,5.9,4.5,2.6,5.3,2.1,6.2,3.5,3.9,4.5,5,3.4').split(',').map(Number)
-const MIN=[3200,0,0,0,0,0,0,6500,0,17400,7600,7400,5600]  // a scene never shorter than this (ms)
+const MIN=[3200,0,0,0,0,0,0,6500,0,17400,9200,7400,5600]  // a scene never shorter than this (ms)
 const EXTRA=[0,1200,600,0,600,600,0,0,600,0,600,600,0]   // a little more time to look (ms)
 const START=[];let acc=0
 LINE.forEach((sec,i)=>{START.push(acc);acc+=Math.max(MIN[i]||0,sec*1000+PAD+(EXTRA[i]||0))})
@@ -227,13 +235,13 @@ at(9,900,()=>$('b2').classList.add('press'))
 at(9,1600,()=>{$('b2').classList.remove('press');const d=deals[di];$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d?d.id:'');$('tfApp').classList.add('on');$('lensBox').classList.remove('on')})
 at(9,10900,()=>cap('','Right on the gift you picked on your glasses'))
 // 10 · a deal shared to a friend: the card with «Open in TeleFeed» (link with the sender's referral) → tap → TeleFeed on the gift
-at(10,0,()=>{cap('SHARE','Send a deal to a friend — it opens in TeleFeed with your referral');$('msg').classList.remove('on');$('app').classList.remove('on');$('tfApp').classList.remove('on');$('inlineS').classList.add('on');$('nm').innerHTML='Alex<small>online</small>';$('ava').style.background='linear-gradient(135deg,#f59e0b,#ef4444)';document.body.className='phone'})
+at(10,0,()=>{cap('SHARE','Send a deal to a friend — with your referral link');$('msg').classList.remove('on');$('app').classList.remove('on');$('tfApp').classList.remove('on');$('inlineS').classList.add('on');$('nm').innerHTML='Alex<small>online</small>';$('ava').style.background='linear-gradient(135deg,#f59e0b,#ef4444)';document.body.className='phone'})
 at(10,500,()=>$('inSent').classList.add('on'))
-at(10,2300,()=>$('shLink').classList.add('on'))
+at(10,2300,()=>{$('shLink').classList.add('on');$('refInfo').classList.add('on')})
 at(10,3400,()=>$('shBtn').classList.add('press'))
 at(10,4000,()=>{$('shBtn').classList.remove('press');$('tfApp').classList.add('on')})
 // 11 · /settings: the bot answers with its keyboard, × and quiet hours get picked
-at(11,0,()=>{cap('/settings','You choose what reaches your glasses');$('inlineS').classList.remove('on');$('tfApp').classList.remove('on');setTimeout(()=>$('tfFrame').src='about:blank',700);$('nm').innerHTML='TeleGift<small>bot</small>';$('ava').style.background='';$('setS').classList.add('on');setTimeout(()=>$('setCmd').classList.add('on'),200);setTimeout(()=>$('setMsg').classList.add('on'),900)})
+at(11,0,()=>{cap('/settings','You choose what reaches your glasses');$('refInfo').classList.remove('on');$('inlineS').classList.remove('on');$('tfApp').classList.remove('on');setTimeout(()=>$('tfFrame').src='about:blank',700);$('nm').innerHTML='TeleGift<small>bot</small>';$('ava').style.background='';$('setS').classList.add('on');setTimeout(()=>$('setCmd').classList.add('on'),200);setTimeout(()=>$('setMsg').classList.add('on'),900)})
 at(11,2600,()=>pick('x','×3+'))
 at(11,4200,()=>pick('q','quiet 23–8'))
 at(12,0,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');$('setS').classList.remove('on');capOff()})
