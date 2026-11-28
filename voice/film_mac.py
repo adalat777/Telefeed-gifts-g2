@@ -22,6 +22,8 @@ subprocess.run(["osascript", "-e", 'tell application "Safari" to activate',
                 "-e", f'tell application "Safari" to make new document with properties {{URL:"{url}"}}',
                 "-e", 'delay 1', "-e", 'tell application "Safari" to set bounds of front window to {0, 25, 1440, 900}'])
 rec = subprocess.Popen(["screencapture", "-v", "-V" + str(int(WAIT + ms / 1000 + 6)), mov])
+time.sleep(WAIT - 2)                      # just before the film starts — Safari to the front again
+subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'])
 print("пишу", mov, "—", round(WAIT + ms / 1000 + 6), "с, не трогайте Мак")
 rec.wait()
 subprocess.run(["osascript", "-e", 'tell application "Safari" to close front document'])

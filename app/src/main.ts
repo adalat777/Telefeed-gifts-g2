@@ -1174,6 +1174,7 @@ function ago(s: number) {
 }
 function paint() {
   ;(window as unknown as { __deal?: Deal }).__deal = deals[idx]   // the browser demo / video page reads the deal on the lens
+  if (window.parent !== window) window.parent.postMessage({ tgDeal: deals[idx] || null }, '*')   // the video page (film.html) shows the same gift in colour
 
   const tip = Date.now() < toastUntil ? toastText : null
   if (mode === 'pair') {

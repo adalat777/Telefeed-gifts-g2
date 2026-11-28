@@ -138,6 +138,7 @@ at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps')}
 at(9,900,()=>$('b2').classList.add('press'))
 at(9,1600,()=>{$('b2').classList.remove('press');$('app').classList.add('on')})
 at(10,0,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');capOff()})
+addEventListener('message',(ev)=>{const d=ev.data&&ev.data.tgDeal;if(d&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}})
 let timers=[]
 async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none'
   try{const r=await fetch(API+'/signals?limit=20&minutes=60');deals=(await r.json()).items||[]}catch{}

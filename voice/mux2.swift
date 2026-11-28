@@ -21,9 +21,10 @@ Task {
       let cx = Int(crop.midX), cy = Int(crop.minY + crop.height * 0.36)   // the logo sits above the middle
       if let part = cg.cropping(to: CGRect(x: cx - 60, y: cy - 60, width: 120, height: 120)),
          let d = part.dataProvider?.data, let p = CFDataGetBytePtr(d) {
-        var sum = 0; let n = CFDataGetLength(d)
-        var i = 0; while i < n { sum += Int(p[i]); i += 16 }
-        if sum / max(1, n / 16) > 60 { start = max(0, t - 0.35); break }
+        // the intro's TELEGIFT/logo is blue-violet: blue clearly above red — a white window (Claude, Finder) is not it
+        var r = 0, b = 0, cnt = 0; let n = CFDataGetLength(d)
+        var i = 0; while i + 3 < n { b += Int(p[i]); r += Int(p[i + 2]); cnt += 1; i += 16 }
+        if cnt > 0 && b / cnt > 40 && b / cnt - r / cnt > 25 { start = max(0, t - 0.35); break }
       }
     }
     t += 0.05
