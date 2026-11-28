@@ -383,7 +383,7 @@ const LINE=(new URLSearchParams(location.search).get('plan')||'1.4,6,5.9,4.5,2.6
 const MIN=[3200,0,4800,0,0,0,0,6500,0,19000,9600,8800,1100]  // a scene never shorter than this (ms)
 const EXTRA=[0,1200,600,0,600,600,0,0,600,0,600,600,0]   // a little more time to look (ms)
 const START=[];let acc=0
-LINE.forEach((sec,i)=>{START.push(acc);acc+=Math.max(MIN[i]||0,sec*1000+PAD+(EXTRA[i]||0))})
+LINE.forEach((sec,i)=>{START.push(acc);acc+=i===LINE.length-1?MIN[i]:Math.max(MIN[i]||0,sec*1000+PAD+(EXTRA[i]||0))})   // the final card: short, whatever the voice (owner 28.11)
 window.FILM_MS=acc+300
 const T=[]
 const START9_SCROLL=12200   // the gift window is ready by then (it shows up only complete) — then it scrolls down through everything
