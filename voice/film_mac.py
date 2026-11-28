@@ -15,7 +15,7 @@ lines = json.load(open(os.path.join(d, "lines.json")))
 secs = [x["sec"] for x in lines]
 # the same timeline as film.html (PAD, MIN, EXTRA) — each line starts 0.2 s into its scene
 PAD = 700
-MIN = [3200, 0, 0, 0, 0, 0, 0, 6500, 0, 17400, 9200, 7400, 5600]
+MIN = [3200, 0, 0, 0, 0, 0, 0, 6500, 0, 19000, 9600, 8800, 5600]
 EXTRA = [0, 1200, 600, 0, 600, 600, 0, 0, 600, 0, 600, 600, 0]
 assert len(secs) == len(MIN), f"нужно {len(MIN)} фраз, в lines.json — {len(secs)}"
 start, acc = [], 0
@@ -30,7 +30,14 @@ if os.path.exists(extra):
 plan_path = os.path.join(d, "plan3.json")
 json.dump(plan, open(plan_path, "w"))
 WAIT = 16                                    # the lens loads its deals before the film starts
-url = f"http://localhost:5173/film.html?auto={WAIT}&plan=" + ",".join(str(s) for s in secs)
+# 28.11: TeleFeed through the film proxy (English text, the gift window shows up complete, scrolls) — tfproxy.py on :8082
+import urllib.request
+try:
+    urllib.request.urlopen("http://127.0.0.1:8082/__film.js", timeout=3)
+except Exception:
+    subprocess.Popen([sys.executable, os.path.join(HERE, "tfproxy.py")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1.5)
+url = f"http://localhost:5173/film.html?tf=http://localhost:8082&auto={WAIT}&plan=" + ",".join(str(s) for s in secs)
 mov = time.strftime(f"/tmp/tf_film_{name}_%H%M%S.mov")
 # the mouse to the left edge, outside the film's rectangle (a corner would pop up the Dock)
 subprocess.run(["swift", "-e", "import CoreGraphics; CGWarpMouseCursorPosition(CGPoint(x: 4, y: 480))"],

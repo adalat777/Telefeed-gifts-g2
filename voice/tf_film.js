@@ -1,0 +1,96 @@
+// 28.11 jury film: injected into TeleFeed by tfproxy.py (only for the film, the real app is untouched).
+//  · English text (the jury is international)   · the gift's full info appears at once, when it is fully drawn
+//  · on the film's command it scrolls down through everything (postMessage {tfScroll: ms})
+;(() => {
+  const DICT = [
+    [/Полная информация о подарке/g, 'Full gift info'],
+    [/История продаж: /g, 'Sales history: '],
+    [/Найти на всех маркетах/g, 'Find on all marketplaces'],
+    [/Сейчас на продаже/g, 'On sale now'],
+    [/Купить в /g, 'Buy on '], [/Открыть в /g, 'Open in '], [/Купить/g, 'Buy'], [/Открыть/g, 'Open'],
+    [/Этот — самый дешёвый/g, 'This one is the cheapest'],
+    [/Дешевле: ([\d+]+) (лотов|лота|лот)/g, (m, n) => `Cheaper: ${n} ${n === '1' ? 'lot' : 'lots'}`],
+    [/Конкурентов нет — такой же больше никто не продаёт/g, 'No competitors — nobody else sells this one'],
+    [/коллекция ↓ /g, 'collection ↓ '],
+    [/максимум за звёзды · /g, 'top for stars · '],
+    [/Недавний: продаж не было/g, 'Recent: no sales'], [/Недавний: /g, 'Recent: '],
+    [/Сначала дорогие/g, 'Highest first'], [/Сначала дешёвые/g, 'Lowest first'], [/По дате/g, 'By date'], [/По модели/g, 'By model'],
+    [/Показать все продажи/g, 'Show all sales'], [/Показать все/g, 'Show all'],
+    [/Подарок ▾/g, 'Gift ▾'], [/Подарок/g, 'Gift'],
+    [/Максимум/g, 'Highest'], [/Медиана/g, 'Median'], [/Минимум/g, 'Lowest'], [/Продаж/g, 'Sales'],
+    [/Модель/g, 'Model'], [/Фон/g, 'Backdrop'], [/Узор/g, 'Symbol'], [/Маркет/g, 'Market'], [/Дата/g, 'Date'], [/Цена/g, 'Price'],
+    [/Все маркеты/g, 'All markets'], [/^Все$/g, 'All'], [/^Всё$/g, 'All'],
+    [/Смотрю, кто ещё продаёт такие же…/g, 'Looking for the same gifts on sale…'],
+    [/Загружаю историю…/g, 'Loading the history…'], [/Ещё смотрю: /g, 'Still checking: '],
+    [/начало/g, 'launch'], [/ончейн/g, 'on-chain'], [/Ончейн/g, 'On-chain'],
+    [/ шт\./g, ' pcs'], [/(\d) дн\./g, '$1d'], [/(\d) ч\b/g, '$1h'], [/(\d) мин\b/g, '$1m'],
+    [/только за GRAM/gi, 'GRAM only'], [/В избранное/g, 'Favorite'], [/В избранном/g, 'Favorite'],
+    [/ВСЁ В ОДНОМ МЕСТЕ/g, 'ALL IN ONE PLACE'], [/[Бб]локчейн TON/g, 'TON blockchain'], [/ · ?$/g, ''],
+  ]
+  const num = (s) => s.replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)[   ](\d{3})(?!\d)/g, '$1,$2').replace(/(\d)[   ](\d{3})(?!\d)/g, '$1,$2')
+  function tr(s) {
+    if (!s || !/[А-Яа-яЁё]|\d[,   ]\d/.test(s)) return s
+    for (const [a, b] of DICT) s = s.replace(a, b)
+    return num(s)
+  }
+  function fixNode(n) {
+    if (n.nodeType === 3) { const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return }
+    if (n.nodeType !== 1) return
+    if (n.title) n.title = tr(n.title)
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT)
+    for (let x = w.nextNode(); x; x = w.nextNode()) { const t = tr(x.nodeValue); if (t !== x.nodeValue) x.nodeValue = t }
+  }
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      if (m.type === 'characterData') fixNode(m.target)
+      else m.addedNodes.forEach(fixNode)
+    }
+  }).observe(document, { subtree: true, childList: true, characterData: true })
+  document.addEventListener('DOMContentLoaded', () => fixNode(document.body))
+
+  // the gift window stays invisible until everything in it is drawn — then it appears at once
+  const st = document.createElement('style')
+  st.textContent = 'html:not(.film-ready) .dt-overlay{opacity:0!important}.dt-overlay{transition:opacity .45s ease}' +
+    '*::-webkit-scrollbar{display:none}*{scrollbar-width:none}#intro,#introShow,.paywall,#notice{display:none!important}'
+  document.documentElement.appendChild(st)
+  const BUSY = /Looking for|Still checking|Loading|Смотрю|Ещё смотрю|Загружаю|…\s*$/
+  let seenAt = 0, calm = 0
+  const tick = setInterval(() => {
+    const ov = document.querySelector('.dt-overlay')
+    if (!ov) return
+    if (!seenAt) seenAt = Date.now()
+    const txt = ov.innerText || ''
+    const rows = ov.querySelectorAll('.dt-table-wrap tr, .dt-table tr').length
+    const sim = ov.querySelectorAll('.dt-sim-item, .dt-sim-row').length
+    const ok = !BUSY.test(txt) && rows > 2 && sim > 0
+    calm = ok ? calm + 1 : 0
+    if (calm >= 4 || Date.now() - seenAt > 15000) {
+      clearInterval(tick)
+      document.documentElement.classList.add('film-ready')
+      parent.postMessage({ tfReady: true }, '*')
+    }
+  }, 200)
+
+  // scroll down through everything: the window's own scroller (the biggest one inside the overlay)
+  addEventListener('message', (e) => {
+    const ms = e.data && e.data.tfScroll
+    if (e.data && e.data.tfTop) { const ov = document.querySelector('.dt-overlay'); if (ov) [ov, ...ov.querySelectorAll('*')].forEach((x) => { if (x.scrollTop) x.scrollTop = 0 }); return }
+    if (!ms) return
+    const ov = document.querySelector('.dt-overlay')
+    if (!ov) return
+    let best = null
+    for (const x of [ov, ...ov.querySelectorAll('*')]) {
+      const cs = getComputedStyle(x)
+      if (/(auto|scroll)/.test(cs.overflowY) && x.scrollHeight > x.clientHeight + 20 && (!best || x.clientHeight > best.clientHeight)) best = x
+    }
+    if (!best) return
+    const max = best.scrollHeight - best.clientHeight, t0 = performance.now()
+    const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2)
+    const step = (now) => {
+      const u = Math.min(1, (now - t0) / ms)
+      best.scrollTop = max * ease(u)
+      if (u < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  })
+})()

@@ -173,13 +173,26 @@ const ANIM_FRAMES = 90                           // up to 30 frames a second of 
 // The gift's symbols behind the model (owner 27.11): the 'Pattern' layer of the same Fragment animation, on the same canvas
 // and cut with the same crop as the model — so size and places are 1 in 1 as on the official card; drawn faintly.
 const HALO: [number, number][] = [[-5, 0], [5, 0], [0, -5], [0, 5], [-4, -4], [4, -4], [-4, 4], [4, 4]]
-const PATTERN_GRAY = 20                         // the lens lifts darks: 40 shows as a quiet gray
+// 28.11 owner (jury film, ?film): ALL symbols at their places as on the official card, a bit brighter
+const FILM = new URLSearchParams(location.search).has('film')
+const PATTERN_GRAY = FILM ? 34 : 20             // the lens lifts darks: 40 shows as a quiet gray
 const PATTERN_VIEW = 1                           // the whole card: model 30 % smaller than the tight crop, all symbols as on the official card (owner 27.11)
 async function patternLayer(slug: string, w: number, h: number): Promise<HTMLCanvasElement | null> {
   try {
-    const r = await fetch(`${API}/model-anim?slug=${encodeURIComponent(slug)}&layer=pattern&v=5`)
-    if (!r.ok) return null
-    const data = await r.json()
+    let data: any
+    if (FILM) {                    // the film: the Fragment animation itself (Vite proxy /frag), only the 'Pattern' layer, every symbol
+      const r = await fetch(`/frag/gift/${slug.toLowerCase()}.lottie.json`)
+      if (!r.ok) return null
+      data = await r.json()
+      const keep = (data.layers || []).filter((x: any) => String(x.nm || '').trim().toLowerCase() === 'pattern')
+      if (!keep.length) return null
+      keep.forEach((x: any) => delete x.td)
+      data.layers = keep
+    } else {
+      const r = await fetch(`${API}/model-anim?slug=${encodeURIComponent(slug)}&layer=pattern&v=5`)
+      if (!r.ok) return null
+      data = await r.json()
+    }
     const box = document.createElement('div')
     box.style.cssText = 'position:fixed;left:-9999px;top:0;width:512px;height:512px;overflow:hidden'   // same as the model's box
     document.body.appendChild(box)
@@ -209,7 +222,7 @@ function faintPattern(src: HTMLCanvasElement, sx: number, sy: number, side: numb
   for (let i = 0, p = 0; i < d.length; i += 4, p++) {
     const a = d[i + 3] / 255, x = p % size, y = (p / size) | 0
     d[i] = d[i + 1] = d[i + 2] = PATTERN_GRAY
-    d[i + 3] = (x + y) % 2 ? 0 : a > 0.25 ? 255 : Math.round(a * 4 * 255)
+    d[i + 3] = !FILM && (x + y) % 2 ? 0 : a > 0.25 ? 255 : Math.round(a * 4 * 255)
   }
   ctx.putImageData(img, 0, 0)
   return c
@@ -338,6 +351,7 @@ async function playModel(d: Deal) {
     if (animOnce && performance.now() - start >= dur) break      // the user chose "once" in the bot's /settings
     const t0 = performance.now()
     animStep = i; animOnly = true; paint(); animOnly = false; shown++
+    if (window.parent !== window) window.parent.postMessage({ tgFrame: { id: d.id, f: i / frames.length } }, '*')   // the film's colour card plays in step
     await new Promise((res) => setTimeout(res, 0))
     while (drawing) await new Promise((res) => setTimeout(res, 4))      // wait until this frame is on the lens
     costMs = 0.8 * costMs + 0.2 * (performance.now() - t0)              // how long the lens takes per frame

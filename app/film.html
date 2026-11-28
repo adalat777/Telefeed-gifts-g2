@@ -138,40 +138,151 @@
   #refInfo .row{display:flex;align-items:center;gap:22px;margin:18px 0;font-size:34px;font-weight:700}
   #refInfo .row i{font-style:normal;flex:none;width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:40px;background:rgba(126,243,160,.14)}
   #refInfo .row small{display:block;font-size:22px;color:#a8b0d6;font-weight:500;margin-top:4px}
+
+  /* ===== 28.11 corrections 4–14 ===== */
+  /* 14 · the colour card = a TeleFeed card (our app), animated in step with the lens (5) */
+  #card{left:190px;top:130px;width:500px;border-radius:26px;background:#1C1A4F;border:1px solid rgba(165,180,252,.14);box-shadow:0 40px 120px rgba(67,56,202,.45)}
+  #card .media{position:relative;width:500px;height:500px;overflow:hidden;background:#000}
+  #card .media img,#card .media .lot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #card .media .lot svg{width:100%!important;height:100%!important}
+  #card .tfmk{position:absolute;left:16px;top:16px;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:5px 13px 5px 9px;border-radius:16px;background:linear-gradient(180deg,#37aee2,#1e96c8);font-size:19px;font-weight:700}
+  #card .tfx{position:absolute;left:16px;top:58px;z-index:2;font-size:22px;font-weight:800;color:#5dff9e;background:rgba(8,12,16,.62);padding:3px 11px 3px 9px;border-radius:11px}
+  #card .tfstar{position:absolute;right:16px;top:14px;z-index:2;font-size:30px;color:rgba(255,255,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  #card .meta{padding:20px 24px 22px}
+  #card .t{font-size:32px;font-weight:800}#card .t span{color:#a5b4fc;font-weight:600}
+  #card .s{font-size:22px;color:#a8b0d6;margin-top:4px}
+  #card .p{margin-top:16px;gap:14px;justify-content:flex-start}
+  #card .price{font-size:32px}#card .ton{font-size:22px;color:#c7cbe8;font-weight:600;flex:1;white-space:nowrap}
+  #card .buy{font-size:21px;font-weight:700;padding:9px 22px;border-radius:12px;background:linear-gradient(180deg,#5046E5,#2F27A0)}
+  #card .x{display:none}
+  /* 6 · 7 · on the beach, first person; the G2 picture as it really looks: day-glo green light floating in the air,
+     black is see-through (no box, no frame), crisp with a faint glow, a little softer at the display's edge */
+  #bgBeach{overflow:hidden}
+  #bgBeach .sky{position:absolute;inset:0 0 auto 0;height:600px;background:linear-gradient(180deg,#14214d 0%,#3b3d7a 30%,#b8607a 62%,#f39a62 85%,#ffd59a 100%)}
+  #bgBeach .sun{position:absolute;left:1180px;top:500px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0%,#ffd27a 45%,rgba(255,170,90,0) 72%);filter:blur(1px)}
+  #bgBeach .sea{position:absolute;left:0;right:0;top:600px;height:240px;background:linear-gradient(180deg,#6b4a6e 0%,#24456b 18%,#123553 60%,#0d2a40 100%);overflow:hidden}
+  #bgBeach .glit{position:absolute;height:2px;border-radius:2px;background:#ffd8a0;animation:glit 2.4s ease-in-out infinite}
+  @keyframes glit{0%,100%{opacity:.05}50%{opacity:.85}}
+  #bgBeach .foam{position:absolute;left:-200px;width:2400px;height:70px;top:790px;background:radial-gradient(60px 12px at 50% 50%,rgba(255,255,255,.55),rgba(255,255,255,0)) 0 0/180px 70px repeat-x;animation:foam 7s ease-in-out infinite}
+  @keyframes foam{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,22px)}}
+  #bgBeach .sand{position:absolute;left:0;right:0;top:830px;bottom:0;background:linear-gradient(180deg,#c99a74 0%,#e0b48a 30%,#d9a878 100%)}
+  #bgBeach .grain{position:absolute;inset:830px 0 0 0;background-image:radial-gradient(rgba(90,55,30,.35) 1px,transparent 1.5px),radial-gradient(rgba(255,240,215,.4) 1px,transparent 1.5px);background-size:9px 9px,13px 13px;background-position:0 0,5px 7px;opacity:.6}
+  #bgBeach .towel{position:absolute;left:-60px;right:-60px;bottom:-40px;height:150px;transform:rotate(-2deg);background:repeating-linear-gradient(90deg,#f4f1ea 0 70px,#2f6fb0 70px 140px);box-shadow:0 -10px 30px rgba(0,0,0,.25);border-radius:30px 30px 0 0}
+  #bgBeach .palm{position:absolute;right:-90px;top:-80px;width:620px;height:460px;opacity:.85}
+  #bgBeach .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+  #bgBeach .breath{position:absolute;inset:0;animation:breath 6s ease-in-out infinite}
+  @keyframes breath{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.012) translateY(-4px)}}
+  body.pov #lensBox{left:620px;top:130px;width:700px;height:350px;padding:0;background:transparent!important;box-shadow:none!important;border-radius:0;
+    mix-blend-mode:screen;filter:drop-shadow(0 0 5px rgba(90,255,130,.55)) blur(.25px);opacity:.93;
+    -webkit-mask-image:radial-gradient(ellipse 54% 58% at 50% 50%,#000 78%,rgba(0,0,0,.25) 100%);mask-image:radial-gradient(ellipse 54% 58% at 50% 50%,#000 78%,rgba(0,0,0,.25) 100%)}
+  body.pov #lens{border-radius:0;background:#000}
+  body.pov #lensBox.on{animation:hud 6s ease-in-out infinite}
+  @keyframes hud{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  /* 8 · 9 · 12 · the phone shows the real Telegram for iOS (dark): header with Back / name / avatar, wallpaper,
+     bubbles with tails and time, the bot's buttons as separate translucent plates under the message, input bar */
+  #phone{background:#000}
+  #tg{position:absolute;inset:0;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
+  #tg .wall{position:absolute;inset:0;background:linear-gradient(160deg,#18233d 0%,#1d1b36 45%,#2a1d3a 100%)}
+  #tg .wall::after{content:"";position:absolute;inset:0;opacity:.09;background-size:150px 150px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='14' y='18' width='26' height='22' rx='3'/><path d='M14 26h26M27 18v22M21 18c-4-6 6-8 6 0 0-8 10-6 6 0'/><path d='M96 22l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/><path d='M30 98c0-7 10-9 12-2 2-7 12-5 12 2 0 8-12 14-12 14s-12-6-12-14z'/><circle cx='112' cy='100' r='11'/><path d='M106 100h12M112 94v12'/><path d='M66 64l10-8 10 8-10 14z'/><path d='M126 58a8 8 0 1 0 0 1M8 132l14-8M60 132q10-12 20 0'/></svg>")}
+  #tg .head{position:absolute;left:0;right:0;top:0;height:104px;z-index:6;background:rgba(28,28,30,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:.5px solid rgba(255,255,255,.12)}
+  #tg .back{position:absolute;left:12px;bottom:12px;color:#3e88f7;font-size:17px;display:flex;align-items:center;gap:4px}
+  #tg .back svg{width:13px;height:22px}
+  #tg .back .cnt{background:#3e88f7;color:#fff;font-size:13px;font-weight:600;border-radius:10px;padding:1px 7px;margin-left:2px}
+  #tg .who{position:absolute;left:0;right:0;bottom:9px;text-align:center;line-height:1.15}
+  #tg .who b{display:block;font-size:17px;font-weight:600;color:#fff}
+  #tg .who small{font-size:13px;color:#8e8e93}
+  #tg .who small.on{color:#3e88f7}
+  #tg .hava{position:absolute;right:14px;bottom:7px;width:38px;height:38px;border-radius:50%;background:#2a65c7 url(/film/logo-dark.svg) center/120% no-repeat;display:grid;place-items:center;font-size:17px;font-weight:600}
+  #tg .pane{position:absolute;left:0;right:0;top:104px;bottom:84px;padding:0 8px 10px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;opacity:0;transition:opacity .4s}
+  #tg .pane.on{opacity:1}
+  #tg .day{align-self:center;font-size:13px;font-weight:600;color:#fff;background:rgba(0,0,0,.28);padding:3px 10px;border-radius:12px;margin:6px 0}
+  .tgm{position:relative;max-width:330px;align-self:flex-start;opacity:0;transform:translateY(26px) scale(.98);transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.25,1.15)}
+  .tgm.on{opacity:1;transform:none}
+  .tgm.out{align-self:flex-end}
+  .tgm .bb{position:relative;background:#262628;color:#fff;border-radius:18px 18px 18px 6px;padding:7px 11px 6px;font-size:16px;line-height:1.3;white-space:pre-line;word-break:break-word}
+  .tgm.out .bb{background:linear-gradient(180deg,#4a8cf6,#3168d6);border-radius:18px 18px 6px 18px}
+  .tgm .bb::after{content:"";position:absolute;bottom:0;left:-6px;width:12px;height:16px;background:inherit;-webkit-mask:radial-gradient(12px 16px at 0 0,transparent 98%,#000) ;mask:radial-gradient(12px 16px at 0 0,transparent 98%,#000)}
+  .tgm.out .bb::after{left:auto;right:-6px;background:#3168d6;-webkit-mask:radial-gradient(12px 16px at 100% 0,transparent 98%,#000);mask:radial-gradient(12px 16px at 100% 0,transparent 98%,#000)}
+  .tgm .tm{float:right;margin:6px 0 -4px 10px;font-size:12px;color:rgba(255,255,255,.5);line-height:1}
+  .tgm.out .tm{color:rgba(255,255,255,.75)}
+  .tgm .via{display:block;font-size:14px;font-weight:600;color:#fff;margin-bottom:1px}
+  .tgm.in .via{color:#5eb5f7}
+  .tgm a{color:#6ab3f3;text-decoration:none}
+  .tgm.out a{color:#fff;text-decoration:underline}
+  .tgm a .rf{background:rgba(126,243,160,.28);border-radius:3px;transition:background .4s}
+  .tgm .pv{margin:5px 0 6px;padding:3px 0 3px 9px;border-left:3px solid #5eb5f7;border-radius:3px;background:rgba(94,181,247,.10);font-size:14px;line-height:1.28}
+  .tgm.out .pv{border-color:#fff;background:rgba(255,255,255,.14)}
+  .tgm .pv b{display:block;color:#5eb5f7;font-size:14px}
+  .tgm.out .pv b{color:#fff}
+  .tgm .pv i{display:block;font-style:normal;font-weight:600}
+  .tgm .pv img{display:block;width:100%;border-radius:8px;margin-top:6px;object-fit:cover}
+  .tgm .pv .th{float:right;width:54px;height:54px;border-radius:6px;margin:2px 4px 2px 8px;object-fit:cover}
+  .tgm .ikb{display:flex;flex-direction:column;gap:5px;margin-top:5px}
+  .tgm .ikb .r{display:flex;gap:5px}
+  .tgm .ikb .r div{position:relative;flex:1;min-width:0;height:40px;border-radius:9px;background:rgba(40,46,60,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    display:grid;place-items:center;font-size:14.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;transition:background .15s,transform .15s}
+  .tgm .ikb .r div.u::after{content:"↗";position:absolute;right:5px;top:3px;font-size:10px;opacity:.8}
+  .tgm .ikb .r div.press{background:rgba(255,255,255,.32);transform:scale(.97)}
+  .tgm .ikb.sm .r div{height:34px;font-size:12px;padding:0 3px;border-radius:7px}
+  #tg .input{position:absolute;left:0;right:0;bottom:0;height:84px;z-index:6;background:rgba(28,28,30,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid rgba(255,255,255,.1)}
+  #tg .input .row{position:absolute;left:10px;right:10px;top:8px;height:36px;display:flex;align-items:center;gap:10px}
+  #tg .input .fld{flex:1;height:34px;border-radius:17px;border:.5px solid rgba(255,255,255,.14);background:#1c1c1e;color:#8e8e93;font-size:16px;display:flex;align-items:center;padding:0 12px}
+  #tg .input svg{flex:none}
+  #tg .home{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#fff;z-index:7}
+  #tg .toast{position:absolute;left:50%;top:120px;transform:translate(-50%,-10px);background:rgba(40,40,44,.94);color:#fff;font-size:15px;font-weight:600;padding:10px 18px;border-radius:14px;z-index:8;opacity:0;transition:all .3s}
+  #tg .toast.on{opacity:1;transform:translate(-50%,0)}
+  #finger{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.7);z-index:40;opacity:0;transform:scale(1.4);transition:opacity .2s,transform .2s,left .45s cubic-bezier(.3,.8,.3,1),top .45s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+  #finger.on{opacity:1;transform:scale(1)}
+  #finger.tap{transform:scale(.8);background:rgba(255,255,255,.55)}
+  #tfApp .mbar{background:#0F0D2E;align-items:flex-end}
+  #tfApp .mbar span{color:#A5B4FC}
+  #tfApp{transform:translateY(100%);opacity:1;transition:transform .5s cubic-bezier(.2,.85,.25,1)}
+  #tfApp.on{transform:none}
+  #tfApp{z-index:20}
+  #tfWarm{position:absolute;left:-2000px;top:0;width:382px;height:701px;border:0;opacity:0}
   #play{position:fixed;right:16px;bottom:16px;z-index:9;font:600 16px system-ui;padding:10px 18px;border-radius:999px;border:0;background:#4338ca;color:#fff;cursor:pointer}
 </style></head>
 <body>
 <div id="stage">
   <div class="scene" id="bgSplit"></div>
   <div class="scene" id="bgCity"><div class="street" id="street"></div><div class="rim"></div></div>
+  <div class="scene" id="bgBeach"><div class="breath"><div class="sky"></div><div class="sun"></div><div class="sea" id="sea"></div><div class="foam"></div><div class="sand"></div><div class="grain"></div>
+    <svg class="palm" viewBox="0 0 620 460"><g fill="#0b0f1c"><path d="M620 0 C520 40 470 120 430 230 C470 140 540 80 620 70Z"/><path d="M600 40 C480 60 360 90 250 170 C370 120 470 100 590 110Z"/><path d="M590 60 C470 120 380 220 320 340 C400 230 480 160 600 130Z"/><path d="M610 50 C560 150 540 260 545 400 C570 280 590 190 620 140Z"/><path d="M600 30 C450 10 330 30 200 80 C340 60 460 60 590 80Z"/></g></svg>
+    <div class="towel"></div><div class="vig"></div></div></div>
   <div class="scene" id="bgPhone"></div>
   <div class="scene" id="splitL">
-    <div id="card"><img id="cardImg" alt=""><div class="meta"><div class="t" id="cardT"></div><div class="s" id="cardS"></div>
-      <div class="p"><span class="price" id="cardP"></span><span class="x" id="cardX"></span></div></div></div>
+    <div id="card"><div class="media"><img id="cardImg" alt=""><div class="lot" id="cardLot"></div>
+      <span class="tfmk"><svg width="18" height="16" viewBox="0 0 24 20"><path d="M22 1L1 9l7 2.5L19 4l-8.5 8.5L11 19l3.5-4.5L19 18z" fill="#fff"/></svg>Telegram</span>
+      <span class="tfx" id="cardX2"></span><span class="tfstar">☆</span></div>
+      <div class="meta"><div class="t" id="cardT"></div><div class="s" id="cardS"></div>
+      <div class="p"><span class="price" id="cardP"></span><span class="ton" id="cardTon"></span><span class="buy">Buy</span><span class="x" id="cardX"></span></div></div></div>
     <div id="arrow">→</div>
   </div>
-  <div id="lensBox"><div class="tag">what your Even G2 shows</div><iframe id="lens" src="/?demo"></iframe></div>
+  <div id="lensBox"><div class="tag">what your Even G2 shows</div><iframe id="lens" src="/?demo&film"></iframe></div>
   <div class="scene" id="phoneS"><div id="refInfo"><div class="k">your referral link</div><h3>Share a deal —<br>grow together</h3><div class="row"><i>🎁</i><div>Your friend: 3 days free<small>opens the gift in TeleFeed right away</small></div></div><div class="row"><i>＋7</i><div>You: +7 days<small>for every friend who subscribes</small></div></div></div><div class="btn" style="left:1061px;top:200px;height:34px"></div><div class="btn" style="left:1061px;top:262px;height:62px"></div><div class="btn" style="left:1061px;top:338px;height:62px"></div><div class="btn" style="left:1527px;top:286px;height:96px"></div><div id="phone"><div class="sb"><span>9:41</span><i><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="17" height="13" viewBox="0 0 17 13"><path d="M8.5 12.5l2.4-2.9a3.6 3.6 0 0 0-4.8 0zM3.6 7.4l1.5 1.8a5.3 5.3 0 0 1 6.8 0l1.5-1.8a7.7 7.7 0 0 0-9.8 0zM.6 3.8l1.5 1.8a10 10 0 0 1 12.8 0l1.5-1.8a12.4 12.4 0 0 0-15.8 0z" fill="#fff"/></svg><span class="bat"></span></i></div>
-    <div class="bar"><div class="ava" id="ava"></div><div class="nm" id="nm">TeleGift<small>bot</small></div></div>
-    <div id="chat"><div class="msg" id="msg"><img id="msgImg" alt=""><div class="tx" id="msgT"></div>
-      <div class="btns"><div id="b1">🎁 Open gift</div><div id="b2">📱 Open in TeleFeed</div></div></div>
-      <div id="app"></div></div>
+    <div id="tg"><div class="wall"></div>
+      <div class="head"><div class="back"><svg viewBox="0 0 13 22"><path d="M11 2L2 11l9 9" stroke="#3e88f7" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Chats<span class="cnt">3</span></div>
+        <div class="who"><b id="tgName">TeleGift</b><small id="tgSub">bot</small></div><div class="hava" id="tgAva"></div></div>
+      <div class="pane" id="paneBot"><div class="day">Today</div><div id="botMsg" class="tgm in"></div></div>
+      <div class="pane" id="paneAlex"><div class="day">Today</div><div class="tgm in on"><div class="bb">found anything good today? 👀<span class="tm">9:39</span></div></div><div id="shMsg" class="tgm out"></div></div>
+      <div class="pane" id="paneSet"><div id="setCmd" class="tgm out"><div class="bb">/settings<span class="tm">9:41 ✓✓</span></div></div><div id="setMsg" class="tgm in"></div></div>
+      <div class="input"><div class="row">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/></svg>
+        <div class="fld">Message</div>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
+      <div class="home"></div><div class="toast" id="toast">Saved</div></div>
+    <div id="finger"></div>
     <div id="tfApp"><div class="mbar"><span>✕ Close</span><b>TeleFeed</b><span>⋯</span></div><iframe id="tfFrame" src="about:blank"></iframe></div>
-    <div class="scr" id="inlineS">
-      <div class="bub them on" style="top:30px">found anything good today? 👀</div>
-      <div class="bub me" id="inSent" style="top:96px;right:16px;width:330px;padding:0;overflow:hidden"></div>
-      <div class="in-bar"><div class="in-box"><span class="caret"></span></div></div>
-    </div>
-    <div class="scr" id="setS">
-      <div class="bub me" id="setCmd" style="top:24px">/settings</div>
-      <div class="bub them" id="setMsg" style="top:86px;max-width:392px;left:12px;font-size:16px"></div>
-    </div></div></div>
+    </div></div>
   <div class="scene" id="intro"><img src="/film/logo-dark.svg" alt=""><h1>TELEGIFT</h1><p>Glance · for Even G2</p></div>
   <div class="scene" id="end"><img src="/film/logo-dark.svg" alt=""><h2>TeleGift Glance</h2><p>The world of Telegram gifts — easy and clear</p><p class="gh">github.com/adalat777/Telefeed-gifts-g2 · @telefeedgifts_ai_bot</p><p class="na">Data, not financial advice</p></div>
+  <iframe id="tfWarm" src="about:blank"></iframe>
   <div id="mark" style="position:absolute;inset:0;background:#ff00ff;z-index:20;display:none"></div>
   <div id="cap"></div>
 </div>
 <button id="play" onclick="run()">▶ Play</button>
+<script type="module">import lottie from 'lottie-web';window.lottie=lottie</script>
 <script>
 const $=(id)=>document.getElementById(id)
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`scale(${k})`;$('stage').style.left=(innerWidth-1920*k)/2+'px';$('stage').style.top=(innerHeight-1080*k)/2+'px'}
@@ -189,21 +300,63 @@ const TF=new URLSearchParams(location.search).get('tf')||'http://localhost:8081'
 let deals=[],di=0
 const img=(slug)=>`https://nft.fragment.com/gift/${String(slug).toLowerCase()}.large.jpg`
 const usd=(d)=>d.usd?`$${d.usd>=10?Math.round(d.usd):d.usd.toFixed(2)}`:''
+const fmt=(n)=>Math.round(n).toLocaleString('en')
+const priceTxt=(d)=>d.cur==='STARS'?fmt(d.price)+' ⭐':d.price+' GRAM'
+// 14 · the colour card is a TeleFeed card; 5 · it plays the gift's own animation, frame by frame with the lens
+let cardAnim=null,cardAnimId='',cardFree=0
+async function cardLottie(d){if(!window.lottie||cardAnimId===d.id)return
+  cardAnimId=d.id;if(cardAnim){cardAnim.destroy();cardAnim=null}
+  try{const r=await fetch(`/frag/gift/${String(d.id).toLowerCase()}.lottie.json`);if(!r.ok||cardAnimId!==d.id)return
+    const data=await r.json();if(cardAnimId!==d.id)return
+    cardAnim=lottie.loadAnimation({container:$('cardLot'),renderer:'svg',loop:true,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid slice'}})
+    cardAnim.addEventListener('DOMLoaded',()=>{$('cardImg').style.opacity=0})}catch{}}
 function card(){const d=deals[di];if(!d)return
-  $('cardImg').src=img(d.id);$('cardT').textContent=`${d.title} #${d.num}`;$('cardS').textContent=`${d.model} · ${d.backdrop}`
-  $('cardP').textContent=`${d.cur==='STARS'?Math.round(d.price).toLocaleString('en')+' ★':d.price+' GRAM'}  ${usd(d)?'≈ '+usd(d):''}`;$('cardX').textContent=`↗ ${d.x}×`
-  $('msgImg').src=img(d.id);$('msgT').innerHTML=`<b>${d.title} #${d.num}</b><br>${d.model} · ${d.backdrop}<br>${$('cardP').textContent} · ↗ ${d.x}× to the top sale`}
-const MK={telegram:'Telegram',mrkt:'MRKT',portals:'Portals',tonnel:'Tonnel',onchain:'On-chain'}
-const priceTxt=(d)=>d.cur==='STARS'?Math.round(d.price).toLocaleString('en')+' ⭐':d.price+' GRAM'
+  $('cardImg').style.opacity=1;$('cardImg').src=img(d.id);$('cardT').innerHTML=`${d.title} <span>#${d.num}</span>`;$('cardS').textContent=`${d.model} · ${d.backdrop}`
+  $('cardP').textContent=d.cur==='STARS'?fmt(d.price)+' ⭐':d.price+' GRAM';$('cardTon').textContent=d.usd?'≈ '+usd(d):''
+  $('cardX2').textContent=`↗ ${d.x}×`;$('cardX').textContent='';cardLottie(d);botSetup()}
+const MKT={telegram:'Telegram Market',onchain:'on-chain (Market App)',mrkt:'MRKT',portals:'Portals',tonnel:'Tonnel',getgems:'GetGems'}
+const REF='k7f3q'   // a sample referral code (the real one comes from TeleFeed)
+const appLink=(d,ref)=>`https://t.me/telefeedgifts_ai_bot/app?startapp=gift_${d.id}`+(ref?`_ref_<span class="rf">${ref}</span>`:'')
+// exactly what the bot writes (backend/server.py deal_text)
+function dealText(d,footer){const L=[`🎁 ${d.title} #${d.num}`,`${d.model} · ${d.backdrop}`+(d.pattern?` · ${d.pattern}`:''),
+  `💰 ${priceTxt(d)}${d.usd?` (≈$${d.usd})`:''} on ${MKT[d.market]||d.market}`,
+  `📈 ×${d.x} vs. the top sale of this model + backdrop`+(d.floor?` · floor ${d.floor} ⭐`:(d.cheapest?' · cheapest on sale':''))]
+  const rs=d.resell||{};if(rs.profit_usd&&rs.profit_usd>.5)L.push(`💵 Resell estimate: sell ~${rs.sell} ⭐ → you get ~$${rs.get_usd} (−20%) · +$${rs.profit_usd}`)
+  return L.join('\n')+'\n\n'+footer}
+const esc=(t)=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+const ikb=(rows,cls='')=>`<div class="ikb ${cls}">`+rows.map(r=>`<div class="r">${r.map(([t,u,id])=>`<div${id?` id="${id}"`:''} class="${u?'u':''}">${t}</div>`).join('')}</div>`).join('')+'</div>'
+// 8 · the bot's message after HOLD on the glasses: link + big preview above the text (TeleFeed page of the gift), the deal, buttons
+function botSetup(){const d=deals[di];if(!d)return
+  $('botMsg').innerHTML=`<div class="bb"><div class="pv"><b>TeleFeed</b><i>${esc(d.title)} #${d.num}</i>${esc(d.model)} · ${esc(d.backdrop)} — ${d.cur==='STARS'?fmt(d.price)+' ⭐':d.price+' GRAM'}<img src="${img(d.id)}" style="height:190px"></div><a>${appLink(d,REF)}</a>\n\n${esc(dealText(d,'Sent from your Even G2 · TeleGift Glance. Data, not financial advice.'))}<span class="tm">9:41</span></div>`+
+    ikb([[['🎁 Open gift',1],['📱 Open in TeleFeed',0,'b2']],[['📈 Price chart'],['👁 Watch']]])
+  shareSetup()}
+// 9 · the same deal shared to a friend with the inline mode (sent by me, «via @bot»), the button opens TeleFeed with my referral
 function shareSetup(){const d=deals[di];if(!d)return
-  $('inSent').innerHTML=`<img src="${img(d.id)}" alt=""><div class="tx"><span class="via">via @telefeedgifts_ai_bot</span>🎁 ${d.title} #${d.num}\n${d.model} · ${d.backdrop}\n💰 ${priceTxt(d)}${d.usd?' (≈$'+d.usd+')':''} on ${MK[d.market]||d.market} · ↗ ${d.x}×</div><div class="ln" id="shLink">t.me/telefeedgifts_ai_bot/app?startapp=gift_${d.id}<b>_ref_you</b></div><div id="shBtn">📱 Open in TeleFeed</div>`}
-const SET_TXT='⚙️ <b>What your glasses show</b>\n\n• Show deals from: <span id="sx">×1.75 (all)</span>\n• Minimum resell profit: any\n• Marketplaces: all\n• Quiet hours (no pop-ups): <span id="sq">off</span>\n• Gift animation: loops'
-const KB=[['x',['✓ all ×','×2+','×2.5+','×3+','×4+','×5+']],['m',['✓ any $','$2+','$5+','$10+','$25+','$50+']],
-  ['k',['✓ Telegram','✓ MRKT','✓ Portals']],['k',['✓ Tonnel','✓ On-chain']],['q',['✓ no quiet hours','quiet 23–8','quiet 0–8','quiet 22–9']],['a',['✓ animation: loop','· animation: once']]]
-function setSetup(){$('setMsg').innerHTML=SET_TXT+'<div class="kb">'+KB.map(([g,r])=>`<div class="r">${r.map(t=>`<div data-g="${g}">${t}</div>`).join('')}</div>`).join('')+'</div>'}
-function pick(g,label){const bs=[...document.querySelectorAll(`#setMsg .kb div[data-g="${g}"]`)];const b=bs.find(x=>x.textContent.replace('✓ ','')===label);if(!b)return
-  b.classList.add('press');setTimeout(()=>{b.classList.remove('press');bs.forEach(x=>x.textContent=x.textContent.replace('✓ ',''));b.textContent='✓ '+label
-    if(g==='x')$('sx').textContent=label.replace('+','');if(g==='q')$('sq').textContent='23:00–08:00'},350)}
+  $('shMsg').innerHTML=`<div class="bb"><span class="via">via @telefeedgifts_ai_bot</span>${esc(dealText(d,'via TeleGift · data, not financial advice'))}\n<a>${appLink(d,REF)}</a>`+
+    `<div class="pv"><b>Telegram</b><img class="th" src="https://cdn4.telesco.pe/file/rz8DNZoE-etDKstLqccoiOLXyXi8PXN7L0Rol1AfNysj98f6OBI5SoVpe1ljub3U9j-LEMIxjavVeq6AgPNbRNOzzcZUdFfDrE34QY3hlY-ah2irIHsnLgS30-l0hSQJ0zi95CrDeAu8q2zPavi0C5XSX47FaXtoQT1vo6te0smQW4dj1UANpB-7bwaKJoysPH61-uY-5-4v6zdNmrEVTeBp5TAeOMVO7irKUFCkQ4_A6mVFkLmKKixxpck0CWhHaoMeEDTpCRJMT775RmQ-6HOukwA8W9Q-cIibphfqdzNIhHDIwolLksjKnT9Fbue66MaVFBfM-G6PftFxYxVsyA.jpg"><i>TeleFeed Gifts</i>Underpriced Telegram gifts from every marketplace, live.</div>`+
+    `<span class="tm">9:41 ✓✓</span></div>`+ikb([[['📱 Open in TeleFeed',1,'shBtn']]])}
+// 12 · /settings — the bot's real text and keyboard (backend/server.py settings_text / settings_keyboard)
+const ST={x:0,min:0,quiet:null}
+const X_STEPS=[0,2,2.5,3,4,5],MIN_STEPS=[0,2,5,10,25,50],QUIET=[null,[23,8],[0,8],[22,9]]
+function setText(){const q=ST.quiet?`${String(ST.quiet[0]).padStart(2,'0')}:00–${String(ST.quiet[1]).padStart(2,'0')}:00`:'off'
+  return `⚙️ What your glasses show\n\n• Show deals from: ${ST.x?'×'+ST.x:'×1.75 (all)'}\n• Minimum resell profit: ${ST.min?'$'+ST.min:'any'}\n• Marketplaces: all\n• Collections: all\n• Quiet hours (no pop-ups): ${q}\n• Gift animation: loops\n\nCollections: send /collections Plush Pepe, Mirage Lamp  (or /collections all)`}
+function setKb(){const ck=(on)=>on?'✓ ':''
+  return ikb([X_STEPS.map(v=>[ck(ST.x===v)+(v?`×${v}+`:'all ×'),0,'kx'+v]),MIN_STEPS.map(v=>[ck(ST.min===v)+(v?`$${v}+`:'any $'),0,'km'+v]),
+    [['✓ Telegram'],['✓ MRKT'],['✓ Portals']],[['✓ Tonnel'],['✓ On-chain']],
+    QUIET.map((q,i)=>[ck(String(ST.quiet)===String(q))+(q?`quiet ${q[0]}–${q[1]}`:'no quiet hours'),0,'kq'+i]),[['✓ animation: loop'],['· animation: once']]],'sm')}
+function setSetup(){ST.x=0;ST.min=0;ST.quiet=null;$('setMsg').innerHTML=`<div class="bb">${esc(setText())}<span class="tm">9:41</span></div>`+setKb()}
+// a finger taps a button inside the phone
+function finger(el,then){const ph=$('phone').getBoundingClientRect(),r=el.getBoundingClientRect(),k=ph.width/430
+  const f=$('finger');f.style.left=((r.left+r.width/2-ph.left)/k)+'px';f.style.top=((r.top+r.height/2-ph.top)/k)+'px';f.classList.add('on')
+  setTimeout(()=>{f.classList.add('tap');el.classList.add('press')},480)
+  setTimeout(()=>{f.classList.remove('tap');el.classList.remove('press');then&&then()},760)
+  setTimeout(()=>f.classList.remove('on'),1100)}
+function pick(id,apply){const el=$(id);if(!el)return
+  finger(el,()=>{apply();$('setMsg').querySelector('.bb').innerHTML=esc(setText())+'<span class="tm">9:41</span>';$('setMsg').querySelector('.ikb').outerHTML=setKb()
+    const t=$('toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1100)})}
+function chat(name,sub,ava){$('tgName').textContent=name;$('tgSub').textContent=sub;$('tgSub').className=sub==='online'?'on':'';const a=$('tgAva')
+  if(ava){a.style.background=ava;a.textContent=name[0]}else{a.style.background='';a.textContent=''}}
+function pane(id){for(const x of ['paneBot','paneAlex','paneSet'])$(x).classList.toggle('on',x===id)}
 function key(k){const w=$('lens').contentWindow;w.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}))}
 function cap(g,t){const c=$('cap');c.classList.remove('on');setTimeout(()=>{c.innerHTML=(g?`<span class="g">${g}</span>`:'')+t;c.classList.add('on')},250)}
 function capOff(){$('cap').classList.remove('on')}
@@ -212,14 +365,18 @@ function scene(...ids){for(const s of document.querySelectorAll('.scene'))s.clas
 const PAD=700
 // 13 scenes: 0 intro · 1 live · 2 swipe · 3–5 tap ×3 · 6 2× tap · 7 street · 8 hold · 9 TeleFeed · 10 inline · 11 /settings · 12 end
 const LINE=(new URLSearchParams(location.search).get('plan')||'1.4,6,5.9,4.5,2.6,5.3,2.1,6.2,3.5,3.9,4.5,5,3.4').split(',').map(Number)
-const MIN=[3200,0,0,0,0,0,0,6500,0,17400,9200,7400,5600]  // a scene never shorter than this (ms)
+const MIN=[3200,0,0,0,0,0,0,6500,0,19000,9600,8800,5600]  // a scene never shorter than this (ms)
 const EXTRA=[0,1200,600,0,600,600,0,0,600,0,600,600,0]   // a little more time to look (ms)
 const START=[];let acc=0
 LINE.forEach((sec,i)=>{START.push(acc);acc+=Math.max(MIN[i]||0,sec*1000+PAD+(EXTRA[i]||0))})
 window.FILM_MS=acc+300
 const T=[]
+const START9_SCROLL=12200   // the gift window is ready by then (it shows up only complete) — then it scrolls down through everything
+let tfReadyAt=0
+function scrollTF(){const go=()=>$('tfFrame').contentWindow.postMessage({tfScroll:5200},'*')
+  if(tfReadyAt)go();else{const t0=performance.now(),w=setInterval(()=>{if(tfReadyAt||performance.now()-t0>4000){clearInterval(w);setTimeout(go,tfReadyAt?600:0)}},100)}}
 const at=(i,dt,f)=>T.push([START[i]+dt,f])
-at(0,0,()=>{scene('intro');document.body.className='';$('lensBox').classList.remove('on');$('arrow').classList.remove('on');$('msg').classList.remove('on');$('app').classList.remove('on')})
+at(0,0,()=>{scene('intro');document.body.className='';$('lensBox').classList.remove('on');$('arrow').classList.remove('on');})
 at(1,0,()=>{scene('bgSplit','splitL');$('lensBox').classList.add('on');setTimeout(()=>$('arrow').classList.add('on'),800);cap('LIVE','The best deals in Telegram gifts — in your glasses')})
 at(1,400,()=>key('Enter'))
 at(2,500,()=>{key('ArrowUp');cap('SWIPE ↑','Next gift: the price, and how much cheaper than usual')})
@@ -227,30 +384,37 @@ at(3,1500,()=>{lock=true;key('Enter');cap('TAP','How rare it is · how many exis
 at(4,400,()=>{key('Enter');cap('TAP','What these gifts sold for')})
 at(5,400,()=>{key('Enter');cap('TAP','Who sells the same gift right now')})
 at(6,300,()=>{lock=false;key('d');cap('2× TAP','Back to the feed')})
-at(7,0,()=>{scene('bgCity');document.body.className='pov';cap('','Out for a walk — a great deal pops up in front of your eyes')})
+at(7,0,()=>{scene('bgBeach');document.body.className='pov';cap('','On the beach — a great deal floats up in front of your eyes')})
 at(7,3000,()=>{key('ArrowUp')})
-at(8,0,()=>{lock=true;card();shareSetup();scene('bgPhone','phoneS');document.body.className='phone';cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('msg').classList.add('on'),700)})
-at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps')})
-at(9,900,()=>$('b2').classList.add('press'))
-at(9,1600,()=>{$('b2').classList.remove('press');const d=deals[di];$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d?d.id:'');$('tfApp').classList.add('on');$('lensBox').classList.remove('on')})
-at(9,10900,()=>cap('','Right on the gift you picked on your glasses'))
-// 10 · a deal shared to a friend: the card with «Open in TeleFeed» (link with the sender's referral) → tap → TeleFeed on the gift
-at(10,0,()=>{cap('SHARE','Send a deal to a friend — with your referral link');$('msg').classList.remove('on');$('app').classList.remove('on');$('tfApp').classList.remove('on');$('inlineS').classList.add('on');$('nm').innerHTML='Alex<small>online</small>';$('ava').style.background='linear-gradient(135deg,#f59e0b,#ef4444)';document.body.className='phone'})
-at(10,500,()=>$('inSent').classList.add('on'))
-at(10,2300,()=>{$('shLink').classList.add('on');$('refInfo').classList.add('on')})
-at(10,3400,()=>$('shBtn').classList.add('press'))
-at(10,4000,()=>{$('shBtn').classList.remove('press');$('tfApp').classList.add('on')})
-// 11 · /settings: the bot answers with its keyboard, × and quiet hours get picked
-at(11,0,()=>{cap('/settings','You choose what reaches your glasses');$('refInfo').classList.remove('on');$('inlineS').classList.remove('on');$('tfApp').classList.remove('on');setTimeout(()=>$('tfFrame').src='about:blank',700);$('nm').innerHTML='TeleGift<small>bot</small>';$('ava').style.background='';$('setS').classList.add('on');setTimeout(()=>$('setCmd').classList.add('on'),200);setTimeout(()=>$('setMsg').classList.add('on'),900)})
-at(11,2600,()=>pick('x','×3+'))
-at(11,4200,()=>pick('q','quiet 23–8'))
-at(12,0,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');$('setS').classList.remove('on');capOff()})
+// 10 · TeleFeed is opened in advance, out of sight, on the gift that is on the lens — when the phone opens it, all is ready
+at(7,4200,()=>{lock=true;card();const d=deals[di];if(d)$('tfWarm').src=TF+'/?gift='+encodeURIComponent(d.id)})
+at(8,0,()=>{lock=true;scene('bgPhone','phoneS');document.body.className='phone';chat('TeleGift','bot');pane('paneBot');cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('botMsg').classList.add('on'),700)})
+at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps');$('tfWarm').src='about:blank'})
+at(9,600,()=>{const b=$('b2');if(b)finger(b)})
+at(9,1400,()=>{const d=deals[di];tfReadyAt=0;$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d?d.id:'');$('tfApp').classList.add('on');$('lensBox').classList.remove('on')})
+at(9,START9_SCROLL,()=>{scrollTF(START9_SCROLL)})
+// 10 · a deal shared to a friend: my message «via @bot» with «Open in TeleFeed» (link with MY referral) → tap → TeleFeed on the gift
+at(10,0,()=>{cap('SHARE','Send a deal to a friend — with your referral link');$('tfApp').classList.remove('on');chat('Alex','online','linear-gradient(135deg,#f9a03f,#e3506b)');pane('paneAlex')})
+at(10,500,()=>$('shMsg').classList.add('on'))
+at(10,2200,()=>{$('refInfo').classList.add('on')})
+at(10,3700,()=>{const b=$('shBtn');if(b)finger(b,()=>{$('tfFrame').contentWindow.postMessage({tfTop:1},'*');$('tfApp').classList.add('on')})})
+// 11 · /settings: the bot answers with its keyboard; the user picks — the same message updates, «Saved» shows up
+at(11,0,()=>{cap('/settings','You choose what reaches your glasses');$('refInfo').classList.remove('on');$('tfApp').classList.remove('on');setTimeout(()=>$('tfFrame').src='about:blank',700);chat('TeleGift','bot');setSetup();pane('paneSet');setTimeout(()=>$('setCmd').classList.add('on'),200);setTimeout(()=>$('setMsg').classList.add('on'),900)})
+at(11,2300,()=>pick('kx3',()=>{ST.x=3}))
+at(11,4000,()=>pick('km10',()=>{ST.min=10}))
+at(11,5700,()=>pick('kq1',()=>{ST.quiet=[23,8]}))
+at(12,0,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');pane('');capOff()})
+setInterval(()=>{if(lock)return;const w=$('lens').contentWindow,d=w&&w.__deal;if(d&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}},300)
 let lock=false   // 28.11 owner: the gift on the card/phone must be the one on the lens — no swaps while we look at it
-addEventListener('message',(ev)=>{const d=ev.data&&ev.data.tgDeal;if(d&&!lock&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}})
+addEventListener('message',(ev)=>{const m=ev.data||{},d=m.tgDeal
+  if(d&&!lock&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}
+  const f=m.tgFrame   // 5 · the lens painted frame f (0..1) of this gift — the colour card shows the same frame
+  if(f&&cardAnim&&f.id===cardAnimId){cardAnim.goToAndStop(f.f*(cardAnim.totalFrames-1),true);clearTimeout(cardFree);cardFree=setTimeout(()=>cardAnim&&cardAnim.play(),400)}
+  if(m.tfReady&&!tfReadyAt)tfReadyAt=performance.now()})
 let timers=[]
 async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none'
   try{const r=await fetch(API+'/signals?limit=60&minutes=60');deals=(await r.json()).items||[]}catch{}
-  di=0;card();shareSetup();setSetup();$('mark').style.display='none';const FROM=+(new URLSearchParams(location.search).get('from')||0),off=START[FROM]||0   // ?from=N — preview from scene N
+  di=0;setSetup();$('mark').style.display='none';const FROM=+(new URLSearchParams(location.search).get('from')||0),off=START[FROM]||0   // ?from=N — preview from scene N
   for(const[ms,f]of T)if(ms>=off)timers.push(setTimeout(f,ms-off))}
 $('lens').addEventListener('load',()=>{const d=$('lens').contentDocument,st=d.createElement('style')
   st.textContent='.pad,.note{display:none!important}html,body{margin:0!important;background:#000!important;height:100%;overflow:hidden}body>div{min-height:0!important;height:100%!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important}.lens-wrap{padding:0!important;border:0!important;background:#000!important;border-radius:0!important;box-shadow:none!important;width:100%!important;max-width:none!important}canvas.lens{width:100%!important;height:auto!important;border-radius:0!important}'
