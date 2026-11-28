@@ -37,12 +37,13 @@ Task {
   let comp = AVMutableComposition()
   let cv = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid)!
   try! cv.insertTimeRange(CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600), duration: CMTime(seconds: ms, preferredTimescale: 600)), of: vt, at: .zero)
-  let ca = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)!
+  // a draft has no voice — and no empty audio track (export refuses one)
+  let ca = draft ? nil : comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
   for l in (draft ? [] : plan["lines"] as! [[String: Any]]) {
     let asset = AVURLAsset(url: URL(fileURLWithPath: l["file"] as! String))
     guard let at = try? await asset.loadTracks(withMediaType: .audio).first else { continue }
     let ad = try! await asset.load(.duration)
-    try? ca.insertTimeRange(CMTimeRange(start: .zero, duration: ad), of: at, at: CMTime(value: CMTimeValue((l["start_ms"] as! NSNumber).intValue), timescale: 1000))
+    try? ca!.insertTimeRange(CMTimeRange(start: .zero, duration: ad), of: at, at: CMTime(value: CMTimeValue((l["start_ms"] as! NSNumber).intValue), timescale: 1000))
   }
   // 2) crop to the film and scale to 1920×1080
   let vc = AVMutableVideoComposition(); vc.renderSize = CGSize(width: outW, height: outH); vc.frameDuration = CMTime(value: 1, timescale: 30)
@@ -52,7 +53,7 @@ Task {
   li.setTransform(CGAffineTransform(translationX: -crop.minX, y: -crop.minY).concatenating(CGAffineTransform(scaleX: k, y: k)), at: .zero)
   ins.layerInstructions = [li]; vc.instructions = [ins]
   let out = URL(fileURLWithPath: a[3]); try? FileManager.default.removeItem(at: out)
-  let ex = AVAssetExportSession(asset: comp, presetName: draft ? AVAssetExportPresetMediumQuality : AVAssetExportPresetHighestQuality)!
+  let ex = AVAssetExportSession(asset: comp, presetName: draft ? AVAssetExportPreset960x540 : AVAssetExportPresetHighestQuality)!
   ex.outputURL = out; ex.outputFileType = .mp4; ex.videoComposition = vc
   await ex.export()
   print(ex.status == .completed ? "готово: \(a[3])" : "ошибка: \(String(describing: ex.error))")
