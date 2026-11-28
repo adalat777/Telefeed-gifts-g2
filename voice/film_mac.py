@@ -63,9 +63,10 @@ if os.path.exists(STOP):
 
 
 def front():
-    out = subprocess.run(["lsappinfo", "info", "-only", "name", subprocess.run(["lsappinfo", "front"], capture_output=True,
-                         text=True).stdout.strip()], capture_output=True, text=True).stdout
-    return out.split("=")[-1].strip().strip('"')
+    """The app in front (System Events); '' when it cannot be told — then we do NOT stop."""
+    r = subprocess.run(["osascript", "-e", 'tell application "System Events" to get name of first process whose frontmost is true'],
+                       capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
 
 
 print("пишу", mov, "—", length, "с, не трогайте Мак", flush=True)
@@ -77,8 +78,8 @@ while rec.poll() is None:
     time.sleep(0.5)
     if os.path.exists(STOP):
         stopped = "владелец сказал «стоп»"
-    elif front() != "Safari":
-        stopped = f"вы перешли в «{front()}» — значит, стоп"
+    elif (fa := front()) and fa != "Safari":
+        stopped = f"вы перешли в «{fa}» — значит, стоп"
     if stopped:
         rec.terminate()
         break
