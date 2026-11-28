@@ -310,15 +310,26 @@ const priceTxt=(d)=>d.cur==='STARS'?fmt(d.price)+' ⭐':d.price+' GRAM'
 let cardAnim=null,cardAnimId='',cardFree=0,cardEpoch=0,lensLag=40
 const cardCache=new Map()   // the card animations, fetched ahead (owner 28.11: «minimum delay»)
 function cardJson(id){const k=String(id).toLowerCase();if(!cardCache.has(k))cardCache.set(k,fetch(`/frag/gift/${k}.lottie.json`).then(r=>r.ok?r.json():null).catch(()=>null));return cardCache.get(k)}
+// owner 28.11 «artifacts again — why?»: building a card animation (parsing its big file) froze Safari for 0.5–1 s right
+// at each swipe — the lens froze with it. Now every card animation is built AHEAD (on the «Preparing» screen) and a swipe
+// only shows the one that is already built.
+const cardPool=new Map()
+function cardBuild(id){const k=String(id).toLowerCase();if(cardPool.has(k))return cardPool.get(k)
+  const e={el:document.createElement('div'),anim:null,ready:null}
+  e.el.style.cssText='position:absolute;inset:0;display:none';$('cardLot').appendChild(e.el)
+  e.ready=cardJson(id).then((data)=>{if(!data||!window.lottie)return false
+    e.anim=lottie.loadAnimation({container:e.el,renderer:'canvas',loop:true,autoplay:false,animationData:structuredClone(data),rendererSettings:{preserveAspectRatio:'xMidYMid slice'}})
+    return new Promise((res)=>{e.anim.addEventListener('DOMLoaded',()=>{e.anim.goToAndStop(0,true);res(true)});setTimeout(()=>res(!!e.anim),4000)})})
+  cardPool.set(k,e);return e}
+async function cardPrebuild(ids){for(const id of ids){await cardBuild(id).ready;await new Promise((r)=>setTimeout(r,30))}}
 async function cardLottie(d){if(!window.lottie||cardAnimId===d.id)return
-  cardAnimId=d.id;cardEpoch=0;if(cardAnim){cardAnim.destroy();cardAnim=null}
-  try{const data=await cardJson(d.id);if(!data||cardAnimId!==d.id)return
-    cardAnim=lottie.loadAnimation({container:$('cardLot'),renderer:'canvas',loop:true,autoplay:false,animationData:structuredClone(data),rendererSettings:{preserveAspectRatio:'xMidYMid slice'}})
-    cardAnim.addEventListener('DOMLoaded',()=>{$('cardImg').style.opacity=0
-      // owner 28.11 «the motion is not parallel»: ONE clock for the card and the lens — the card draws the frame of this
-      // moment on every screen refresh, and the lens is told the same clock, so both show the same instant of the animation
-      // both start together a moment from now, from the first frame
-      cardEpoch=Date.now()+120;lensMsg({tgClock:{id:d.id,epoch:cardEpoch}})})}catch{}}
+  cardAnimId=d.id;cardEpoch=0;cardAnim=null
+  for(const x of cardPool.values())x.el.style.display='none'
+  $('cardImg').style.opacity=1
+  const e=cardBuild(d.id);const ok=await e.ready;if(!ok||cardAnimId!==d.id||!e.anim)return
+  e.anim.goToAndStop(0,true);e.el.style.display='block';$('cardImg').style.opacity=0;cardAnim=e.anim
+  // ONE clock for the card and the lens: both start together a moment from now, from the first frame
+  cardEpoch=Date.now()+120;lensMsg({tgClock:{id:d.id,epoch:cardEpoch}})}
 ;(function tick(){if(cardAnim&&cardEpoch){const fr=cardAnim.frameRate||60,n=cardAnim.totalFrames
   const sec=Math.max(0,Date.now()-cardEpoch-lensLag)/1000;cardAnim.goToAndStop((sec*fr)%n,true)}requestAnimationFrame(tick)})()
 function card(){const d=deals[di];if(!d)return
@@ -463,7 +474,7 @@ if(AUTO!==null){$('play').style.display='none';$('prep').style.display='flex'
   let started=false
   const go=()=>{if(started)return;started=true;$('prep').style.display='none';$('mark').style.display='block'
     setTimeout(()=>{$('mark').style.display='none';run()},5000)}
-  addEventListener('message',async(e)=>{if(e.data&&e.data.tgWarmed!==undefined){await Promise.all((e.data.ids||[]).map(cardJson));go()}})
+  addEventListener('message',async(e)=>{if(e.data&&e.data.tgWarmed!==undefined){await cardPrebuild(e.data.ids||[]);go()}})
   setTimeout(()=>{const w=$('lens').contentWindow;if(w&&!w.__deal)key('Enter')},1200)   // the pairing code screen — skip it
   setTimeout(()=>lensMsg({tgWarm:10}),2500)
   setTimeout(go,(+AUTO||45)*1000)}
