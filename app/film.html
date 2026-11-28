@@ -307,13 +307,18 @@ const usd=(d)=>d.usd?`$${d.usd>=10?Math.round(d.usd):d.usd.toFixed(2)}`:''
 const fmt=(n)=>Math.round(n).toLocaleString('en')
 const priceTxt=(d)=>d.cur==='STARS'?fmt(d.price)+' ⭐':d.price+' GRAM'
 // 14 · the colour card is a TeleFeed card; 5 · it plays the gift's own animation, frame by frame with the lens
-let cardAnim=null,cardAnimId='',cardFree=0
+let cardAnim=null,cardAnimId='',cardFree=0,cardEpoch=0,lensLag=40
 async function cardLottie(d){if(!window.lottie||cardAnimId===d.id)return
-  cardAnimId=d.id;if(cardAnim){cardAnim.destroy();cardAnim=null}
+  cardAnimId=d.id;cardEpoch=0;if(cardAnim){cardAnim.destroy();cardAnim=null}
   try{const r=await fetch(`/frag/gift/${String(d.id).toLowerCase()}.lottie.json`);if(!r.ok||cardAnimId!==d.id)return
     const data=await r.json();if(cardAnimId!==d.id)return
-    cardAnim=lottie.loadAnimation({container:$('cardLot'),renderer:'canvas',loop:true,autoplay:true,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid slice'}})
-    cardAnim.addEventListener('DOMLoaded',()=>{$('cardImg').style.opacity=0})}catch{}}
+    cardAnim=lottie.loadAnimation({container:$('cardLot'),renderer:'canvas',loop:true,autoplay:false,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid slice'}})
+    cardAnim.addEventListener('DOMLoaded',()=>{$('cardImg').style.opacity=0
+      // owner 28.11 «the motion is not parallel»: ONE clock for the card and the lens — the card draws the frame of this
+      // moment on every screen refresh, and the lens is told the same clock, so both show the same instant of the animation
+      cardEpoch=Date.now();lensMsg({tgClock:{id:d.id,epoch:cardEpoch}})})}catch{}}
+;(function tick(){if(cardAnim&&cardEpoch){const fr=cardAnim.frameRate||60,n=cardAnim.totalFrames
+  const sec=Math.max(0,Date.now()-cardEpoch-lensLag)/1000;cardAnim.goToAndStop((sec*fr)%n,true)}requestAnimationFrame(tick)})()
 function card(){const d=deals[di];if(!d)return
   $('cardImg').style.opacity=1;$('cardImg').src=img(d.id);$('cardT').innerHTML=`${d.title} <span>#${d.num}</span>`;$('cardS').textContent=`${d.model} · ${d.backdrop}`
   $('cardP').textContent=d.cur==='STARS'?fmt(d.price)+' ⭐':d.price+' GRAM';$('cardTon').textContent=d.usd?'≈ '+usd(d):''
@@ -432,12 +437,7 @@ let lock=false   // 28.11 owner: the gift on the card/phone must be the one on t
 addEventListener('message',(ev)=>{const m=ev.data||{},d=m.tgDeal
   if(d&&!lock&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}
   const f=m.tgFrame   // 5 · the lens painted frame f (0..1) of this gift — the colour card shows the same frame
-  if(f&&cardAnim&&f.id===cardAnimId){   // owner 28.11 «smooth and in step»: the card plays by itself at the real speed —
-    // the lens keeps the real speed too now, so they stay together; a gentle speed nudge (never a jump) keeps them aligned
-    const n=cardAnim.totalFrames,tgt=(f.t%1)*(n-1),cur=cardAnim.currentFrame
-    let dd=tgt-cur;if(dd>n/2)dd-=n;if(dd<-n/2)dd+=n
-    if(Math.abs(dd)>n*0.25)cardAnim.goToAndPlay(tgt,true)          // a new gift: one jump to the lens's moment
-    else cardAnim.setSpeed(Math.max(0.85,Math.min(1.15,1+dd/40)))}
+  if(f&&f.cost)lensLag=Math.min(120,Math.max(0,f.cost))   // the lens shows a frame ~this much later: the card waits the same
   // 17 · the splash is over → the window that was prepared on the beach is already complete: show it at once
   if(m.tfSplashGone&&ev.source===$('tfSplash').contentWindow){const sp=$('tfSplash');sp.classList.remove('on');setTimeout(()=>{sp.src='about:blank'},400)}
   if(m.tfReady&&ev.source===$('tfFrame').contentWindow&&!tfReadyAt)tfReadyAt=performance.now()})

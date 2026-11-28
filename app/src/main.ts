@@ -354,7 +354,8 @@ async function playModel(d: Deal) {
     if (deals[idx]?.id !== d.id || !animView() || asleep || (confirmDeal && Date.now() < confirmUntil)) break
     if (animOnce && performance.now() - start >= dur) break      // the user chose "once" in the bot's /settings
     if (lensPaused) { await new Promise((res) => setTimeout(res, 50)); continue }   // the film: hold the picture
-    const el = performance.now() - start
+    const ep = filmClock.get(d.id)
+    const el = ep !== undefined ? Math.max(0, Date.now() - ep) : performance.now() - start
     const i = (Math.floor(el / frameMs / stride) * stride) % frames.length
     // never a step back (it would look like a twitch): only forward, or the wrap to the start of a new loop
     if (i === last || (last >= 0 && i < last && last - i < frames.length / 2)) { await new Promise((res) => setTimeout(res, 3)); continue }
@@ -363,7 +364,7 @@ async function playModel(d: Deal) {
     last = i
     const t0 = performance.now()
     animStep = i; animOnly = true; paint(); animOnly = false; shown++
-    if (window.parent !== window) window.parent.postMessage({ tgFrame: { id: d.id, f: i / frames.length, t: el / dur } }, '*')   // the film's colour card plays in step
+    if (window.parent !== window) window.parent.postMessage({ tgFrame: { id: d.id, f: i / frames.length, t: el / dur, cost: costMs } }, '*')   // the film's colour card plays in step
     await new Promise((res) => setTimeout(res, 0))
     while (drawing) await new Promise((res) => setTimeout(res, 3))      // wait until this frame is on the lens
     costMs = 0.8 * costMs + 0.2 * (performance.now() - t0)              // how long the lens takes per frame
@@ -1465,10 +1466,12 @@ const PREFETCH_AHEAD = 5
 // first gifts is prepared (tgWarm); while the film runs nothing heavy happens in the background (tgQuiet); in a scene where
 // the page loads TeleFeed the lens holds its picture (tgPause)
 let filmQuiet = false, lensPaused = false
+const filmClock = new Map<string, number>()   // the film: one shared clock (epoch, ms) per gift — the lens and the colour card move together
 if (window.parent !== window) addEventListener('message', async (ev) => {
   const m = ev.data || {}
   if ('tgQuiet' in m) filmQuiet = !!m.tgQuiet
   if ('tgPause' in m) lensPaused = !!m.tgPause
+  if (m.tgClock) filmClock.set(m.tgClock.id, m.tgClock.epoch)
   if (m.tgWarm) {
     let ok = 0
     for (const d of deals.slice(0, m.tgWarm)) {
