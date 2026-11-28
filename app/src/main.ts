@@ -342,7 +342,13 @@ async function playModel(d: Deal) {
   if (deals[idx]?.id !== d.id || !animView() || asleep) { animated.delete(d.id); return }
   animId = d.id
   // the film: start only together with the colour card — wait for the shared clock of this gift (owner 28.11: «no jump»)
-  if (filmQuiet) { const w0 = performance.now(); while (!filmClock.has(d.id) && performance.now() - w0 < 1500) await new Promise((res) => setTimeout(res, 10)) }
+  // 28.11 owner «no pause at a swipe»: the lens is the clock's master — it starts at once and tells the film its clock,
+  // the colour card follows it (before: the lens waited up to 1.5 s for the card's clock)
+  if (filmQuiet && window.parent !== window) {
+    while (drawing) await new Promise((res) => setTimeout(res, 3))   // the new gift is on the lens first — then both start
+    if (!filmClock.has(d.id)) filmClock.set(d.id, Date.now() + 30)
+    window.parent.postMessage({ tgClock: { id: d.id, epoch: filmClock.get(d.id) } }, '*')
+  }
   // loops without a stop while this deal is on the glance; leaves → stops (and starts again when you come back)
   // A steady pace: the lens takes ~N ms per frame, so we step through the frames with ONE fixed stride (every frame,
   // every 2nd…) at an even rhythm, instead of jumping to "whatever frame the clock says" — that made uneven jumps.
@@ -376,7 +382,9 @@ async function playModel(d: Deal) {
   restFrame.set(d.id, fullest(frames))
   if (restFrame.size > 30) restFrame.delete(restFrame.keys().next().value!)
   animId = ''; animStep = -1
-  if (deals[idx]?.id === d.id) paint()
+  // the film's self-check: after a swipe the NEW gift waited for some later repaint to start (up to 0.5 s still) —
+  // repaint right away, its animation starts at once
+  if (deals[idx]?.id === d.id || (mode === 'deals' && animView())) paint()
 }
 
 // ---------- gift backdrop + pattern symbols (from the full gift picture) ----------
@@ -1127,6 +1135,7 @@ let drawing = false
 let wanted: (() => Promise<HTMLCanvasElement>) | null = null
 let animOnly = false, fullAt = 0, wantedAnim = false
 const ANIM_TILES = new Set([1, 3])
+const tileCanvas = new Map<number, HTMLCanvasElement>()
 function hashBytes(b: Uint8Array) { let h = 2166136261; for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 16777619); return h >>> 0 }
 
 async function show(render: () => Promise<HTMLCanvasElement>) {
@@ -1136,15 +1145,20 @@ async function show(render: () => Promise<HTMLCanvasElement>) {
   try {
     while (wanted) {
       const r = wanted, isAnim = wantedAnim; wanted = null
+      const pt0 = performance.now()
       const full = await r()
-      const onlyAnim = isAnim && Date.now() - fullAt < 1000
+      const pt1 = performance.now()
+      // the film: no full repaint once a second during the animation (it made a small hitch every second)
+      const onlyAnim = isAnim && (filmQuiet || Date.now() - fullAt < 1000)
       if (!onlyAnim) fullAt = Date.now()
       // encode all changed tiles first, then send them one right after another — the halves of the gift (top and bottom
       // tiles) change together, without a visible tear between them
       const ready: { t: typeof TILES[number]; h: number; bytes: number[] }[] = []
       for (const t of TILES) {
         if (onlyAnim && !ANIM_TILES.has(t.id)) continue
-        const c = document.createElement('canvas'); c.width = t.w; c.height = t.h
+        // one canvas per tile, reused (a new one every frame made garbage → a hitch now and then)
+        const c = tileCanvas.get(t.id) || document.createElement('canvas')
+        if (!tileCanvas.has(t.id)) { c.width = t.w; c.height = t.h; tileCanvas.set(t.id, c) }
         const ctx = c.getContext('2d')!
         ctx.fillStyle = '#000'; ctx.fillRect(0, 0, t.w, t.h)
         ctx.drawImage(full, -t.x, -t.y)
@@ -1153,10 +1167,13 @@ async function show(render: () => Promise<HTMLCanvasElement>) {
         if (sentTile.get(t.id) === h) continue
         ready.push({ t, h, bytes: Array.from(u8) })
       }
+      const pt2 = performance.now()
       for (const { t, h, bytes } of ready) {
         await bridge.updateImageRawData(new ImageRawDataUpdate({ containerID: t.id, containerName: t.name, imageData: bytes }))
         sentTile.set(t.id, h)
       }
+      if (filmQuiet && !onlyAnim && window.parent !== window)   // the film's self-check: how long a full paint takes
+        window.parent.postMessage({ tgPaint: { render: Math.round(pt1 - pt0), encode: Math.round(pt2 - pt1), send: Math.round(performance.now() - pt2), tiles: ready.length } }, '*')
     }
   } catch { /* keep going on the next paint */ } finally { drawing = false }
 }
@@ -1247,7 +1264,7 @@ function paint() {
       if (frames && frames[animStep]) {
         // an animation frame: everything around the gift is the same as a moment ago — draw it once a second, then
         // only put the new frame of the model on top (more frames per second on the lens, owner 28.11)
-        const bk = `${d.id}|${pos}|${Math.floor(Date.now() / 1000)}`
+        const bk = `${d.id}|${pos}|${filmQuiet ? 0 : Math.floor(Date.now() / 1000)}`
         if (glanceBase.key !== bk) {
           const b = document.createElement('canvas'); b.width = W; b.height = H
           const bx = b.getContext('2d')!; bx.fillStyle = '#000'; bx.fillRect(0, 0, W, H)
@@ -1334,6 +1351,9 @@ function drawConfirm(ctx: CanvasRenderingContext2D, d: Deal) {
 }
 
 async function poll() {
+  // 28.11 the film's self-check: new deals coming in DURING the film changed the list under it — gifts whose frames were not
+  // prepared came on screen and were built on the fly (the start, the swipes and the whole page jerked). The film freezes the list.
+  if (filmFrozen && deals.length) return
   try {
     const r = await fetch(`${API}/signals?limit=20&minutes=60` + (token ? `&token=${encodeURIComponent(token)}` : ''))
     if (!r.ok) throw new Error(String(r.status))
@@ -1467,7 +1487,7 @@ const PREFETCH_AHEAD = 5
 // the jury film (film.html around the browser demo) — owner 28.11 «no motion artifacts»: before the film every frame of the
 // first gifts is prepared (tgWarm); while the film runs nothing heavy happens in the background (tgQuiet); in a scene where
 // the page loads TeleFeed the lens holds its picture (tgPause)
-let filmQuiet = false, lensPaused = false
+let filmQuiet = false, lensPaused = false, filmFrozen = false
 const filmClock = new Map<string, number>()   // the film: one shared clock (epoch, ms) per gift — the lens and the colour card move together
 if (window.parent !== window) addEventListener('message', async (ev) => {
   const m = ev.data || {}
@@ -1475,11 +1495,13 @@ if (window.parent !== window) addEventListener('message', async (ev) => {
   if ('tgPause' in m) lensPaused = !!m.tgPause
   if (m.tgClock) filmClock.set(m.tgClock.id, m.tgClock.epoch)
   if (m.tgWarm) {
+    filmFrozen = true                              // from now on the film shows exactly the gifts prepared here
     let ok = 0
     for (const d of deals.slice(0, m.tgWarm)) {
       if (d.sold) continue
       const fr = await modelFrames(d.id)
       while (fr && fr.some((f) => !f)) await new Promise((res) => setTimeout(res, 50))   // every frame, not just half
+      if (fr) restFrame.set(d.id, fr[0])      // the picture before the animation = its first frame: no jump at the start
       loadFull(d); ok++
     }
     window.parent.postMessage({ tgWarmed: ok, ids: deals.slice(0, m.tgWarm).map((d) => d.id) }, '*')

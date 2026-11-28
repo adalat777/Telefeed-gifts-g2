@@ -34,6 +34,10 @@ class H(BaseHTTPRequestHandler):
             return
         n = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(n) if n else None
+        if self.path.startswith("/__stats"):           # the film's self-check report (?probe=1)
+            open("/tmp/tf_probe.json", "wb").write(body or b"{}")
+            self.send_response(200); self.send_header("Access-Control-Allow-Origin", "*"); self.send_header("Content-Length", "0"); self.end_headers()
+            return
         hdr = {k: v for k, v in self.headers.items() if k.lower() not in ("host", "accept-encoding", "connection")}
         c = http.client.HTTPConnection(UP.hostname, UP.port, timeout=60)
         c.request(self.command, self.path, body=body, headers=hdr)
