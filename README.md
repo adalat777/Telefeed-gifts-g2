@@ -5,8 +5,10 @@
 Telegram Gifts (collectible NFT gifts) trade on Telegram Market, MRKT, Portals, Tonnel and on-chain marketplaces —
 about 16 000 sales a day on Telegram Market alone. Underpriced listings get bought within seconds or minutes, so a trader
 has to stare at a phone all day. **TeleGift Glance puts the deal in front of your eyes instead:** the freshest listing
-that sells far below the usual price of its model + backdrop appears on your G2 glasses. One tap sends it to your own
-Telegram chat with an **Open gift** button, so you can buy it on your phone in two taps.
+that sells far below the usual price of its model + backdrop appears on your G2 glasses. **Hold** sends it to your own
+Telegram chat with **Open gift** and **Open in TeleFeed** buttons, so you can buy it on your phone in two taps.
+
+**Demo video (1.5 min):** <YouTube link> · **Browser demo:** https://adalat777.github.io/Telefeed-gifts-g2/?demo
 
 ## How it works
 
@@ -14,7 +16,7 @@ Telegram chat with an **Open gift** button, so you can buy it on your phone in t
 TeleFeed (our data, read-only)            backend/server.py                 G2 glasses (app/)
  live listings of 7 marketplaces   ──►   GET /signals  ──────────────►   deal on the lens
  + 4.4M past sales, "×" estimate          POST /pair   ◄──  6-digit code ──  link Telegram once
-                                          POST /send   ◄──  tap ──────────   send this deal
+                                          POST /send   ◄──  hold ─────────   send this deal
                                                │
                                                ▼
                                    Telegram bot @telefeedgifts_ai_bot
@@ -24,7 +26,7 @@ TeleFeed (our data, read-only)            backend/server.py                 G2 g
 - **Read** — `/signals` returns the latest listings that our existing TeleFeed engine marked as profitable
   (price ≥ ×1.75 below the top clean sale of the same model + backdrop; fake/outlier sales removed). Only public
   listing data: gift name, number, model, backdrop, price, marketplace, link.
-- **Write (one tap)** — the glasses ask the backend to send the deal; our bot posts it to the Telegram chat that was
+- **Write (one gesture: hold)** — the glasses ask the backend to send the deal; our bot posts it to the Telegram chat that was
   paired with these glasses, with an inline **Open gift** button (`t.me/nft/<gift>` or the marketplace's link).
 - **Pairing** — the glasses show a 6-digit code; you send it to [@telefeedgifts_ai_bot](https://t.me/telefeedgifts_ai_bot).
   The app then gets an opaque token. The bot token and your chat id never reach the glasses.
@@ -61,7 +63,10 @@ matching deal.
 
 ### In Telegram (@telefeedgifts_ai_bot)
 
-- The deal arrives as the **gift picture** with buttons **🎁 Open gift** (buy in two taps), **📈 Price chart**, **👁 Watch**.
+- The deal arrives as the **gift picture** with buttons **🎁 Open gift** (buy in two taps), **📱 Open in TeleFeed** (our Mini
+  App, right on this gift's full info), **📈 Price chart**, **👁 Watch**.
+- **Inline mode** — `@telefeedgifts_ai_bot <gift>` in any chat shares a live deal with your referral link (the friend gets
+  3 days free, you get +7 days for every friend who subscribes).
 - **Watch** — the bot writes when the gift gets ≥3 % cheaper or is sold.
 - **/settings** — what the glasses show: minimum resell profit ($2…$50), marketplaces, quiet hours, model animation
   (loop / once); **/collections** —

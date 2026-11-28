@@ -2,7 +2,7 @@
 
 **Project name:** TeleGift Glance
 
-**Tagline (one line):** Underpriced Telegram Gifts appear on your Even G2 — one tap sends the deal to your Telegram to buy.
+**Tagline (one line):** Underpriced Telegram Gifts appear on your Even G2 — hold to send the deal to your Telegram and buy in two taps.
 
 **Track:** 01 · Messaging (Telegram). Also applying for **Best Telegram integration**.
 
@@ -10,7 +10,7 @@
 
 **Live browser demo (no glasses needed):** https://adalat777.github.io/Telefeed-gifts-g2/?demo
 
-**Demo video:** <link to the video, up to 3 min>
+**Demo video (1.5 min):** <YouTube link>
 
 ---
 
@@ -47,10 +47,20 @@ walking, or during a meeting.
   (gift picture, name, price) and inline buttons (Open gift, Open in TeleFeed, Price chart, Watch);
   `/settings` (minimum ×, markets, quiet hours, animation) and `/collections` decide what the glasses show.
 - **Open in TeleFeed** opens our Telegram Mini App right on this gift's full info window.
-- Inline mode: type `@telefeedgifts_ai_bot <gift>` in any chat to share live underpriced lots.
+- Inline mode: type `@telefeedgifts_ai_bot <gift>` in any chat to share a live underpriced lot. Each result carries the
+  sender's own referral link: the friend opens the gift in TeleFeed with 3 days free, the sender gets +7 days for every
+  friend who subscribes.
 - Watch alerts: the bot writes when a watched gift gets ≥3 % cheaper or is sold.
 - Buttons open the gift directly in Telegram (`t.me/nft/<gift>`) or on the marketplace.
 - The data comes from Telegram itself: new Telegram Market listings are read through the official MTProto API.
+
+## Try it in 2 minutes (for judges)
+
+1. Open the browser demo: https://adalat777.github.io/Telefeed-gifts-g2/?demo — the real lens app, live deals. Keys:
+   ↑ / ↓ swipe, Enter tap, D double tap, H hold.
+2. To get a deal in your Telegram: press H on a deal, the lens shows a 6-digit code — send it to
+   [@telefeedgifts_ai_bot](https://t.me/telefeedgifts_ai_bot); then H sends the deal to your chat.
+3. In Telegram: **Open in TeleFeed** opens our Mini App on the gift's full info; `/settings` changes what the glasses show.
 
 ## Technology
 
@@ -81,3 +91,4 @@ delay; free users see deals a couple of minutes later.
 
 - A short sound or vibration for a very strong deal.
 - Real G2 hardware testing (the demo uses the Even Hub simulator).
+- More languages for the bot, the lens and the TeleFeed Mini App (today the bot and the lens speak English, the Mini App — Russian).
