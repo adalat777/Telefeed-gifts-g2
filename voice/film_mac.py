@@ -6,8 +6,10 @@ Needs: the simulator running (./dev.sh — its Vite serves film.html on :5173), 
 the crop leaves out the screen's right edge (a stray macOS overlay there); the recording has a few seconds to spare."""
 import json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
-name = sys.argv[1]
-out = os.path.expanduser(sys.argv[2] if len(sys.argv) > 2 else "~/Desktop/TeleGift-film.mp4")
+args = [a for a in sys.argv[1:] if a != "--draft"]
+DRAFT = "--draft" in sys.argv                # 28.11 owner: quick previews first — 960×540, no voice; full HD + voice at the end
+name = args[0]
+out = os.path.expanduser(args[1] if len(args) > 1 else "~/Desktop/TeleGift-film.mp4")
 d = os.path.expanduser(f"~/Desktop/telegift-voice/{name}")
 lines = json.load(open(os.path.join(d, "lines.json")))
 secs = [x["sec"] for x in lines]
@@ -54,5 +56,6 @@ while rec.poll() is None:                 # 28.11: something else came to the fr
     time.sleep(4)
     subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'], capture_output=True)
 subprocess.run(["osascript", "-e", 'tell application "Safari" to close front document'])
-subprocess.run(["swift", os.path.join(HERE, "mux2.swift"), mov, plan_path, out, *CROP], check=True)
+subprocess.run(["swift", os.path.join(HERE, "mux2.swift"), mov, plan_path, out, *CROP], check=True,
+               env=dict(os.environ, DRAFT="1" if DRAFT else "0"))
 print(json.dumps({"mov": mov, "plan": plan_path, "out": out}))

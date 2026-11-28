@@ -250,6 +250,8 @@ $('lens').addEventListener('load',()=>{const d=$('lens').contentDocument,st=d.cr
 // ?auto=N — start by itself N seconds after the page opened (recording on the Mac), the Play button hidden
 const AUTO=new URLSearchParams(location.search).get('auto')
 // while waiting — a pure magenta screen: mux2 finds the film's first frame as the first one after it
-if(AUTO!==null){$('play').style.display='none';$('mark').style.display='block';setTimeout(run,(+AUTO||0)*1000)}
+if(AUTO!==null){$('play').style.display='none';$('mark').style.display='block';setTimeout(run,(+AUTO||0)*1000)
+  // 28.11: the lens shows the pairing code when this browser is not linked to Telegram — «tap: skip» before the film starts
+  setTimeout(()=>{const w=$('lens').contentWindow;if(w&&!w.__deal)key('Enter')},Math.max(1,(+AUTO||0)-7)*1000)}
 </script>
 </body></html>

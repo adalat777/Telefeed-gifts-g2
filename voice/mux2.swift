@@ -8,6 +8,9 @@ let a = CommandLine.arguments
 let src = AVURLAsset(url: URL(fileURLWithPath: a[1]))
 let plan = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: a[2]))) as! [String: Any]
 let crop = CGRect(x: Double(a[4])!, y: Double(a[5])!, width: Double(a[6])!, height: Double(a[7])!)
+// 28.11 DRAFT=1 — a quick preview: 960×540, medium quality, no voice
+let draft = ProcessInfo.processInfo.environment["DRAFT"] == "1"
+let outW = draft ? 960.0 : 1920.0, outH = draft ? 540.0 : 1080.0
 let sem = DispatchSemaphore(value: 0)
 Task {
   let vt = try! await src.loadTracks(withMediaType: .video).first!
@@ -35,21 +38,21 @@ Task {
   let cv = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid)!
   try! cv.insertTimeRange(CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600), duration: CMTime(seconds: ms, preferredTimescale: 600)), of: vt, at: .zero)
   let ca = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)!
-  for l in plan["lines"] as! [[String: Any]] {
+  for l in (draft ? [] : plan["lines"] as! [[String: Any]]) {
     let asset = AVURLAsset(url: URL(fileURLWithPath: l["file"] as! String))
     guard let at = try? await asset.loadTracks(withMediaType: .audio).first else { continue }
     let ad = try! await asset.load(.duration)
     try? ca.insertTimeRange(CMTimeRange(start: .zero, duration: ad), of: at, at: CMTime(value: CMTimeValue((l["start_ms"] as! NSNumber).intValue), timescale: 1000))
   }
   // 2) crop to the film and scale to 1920×1080
-  let vc = AVMutableVideoComposition(); vc.renderSize = CGSize(width: 1920, height: 1080); vc.frameDuration = CMTime(value: 1, timescale: 30)
+  let vc = AVMutableVideoComposition(); vc.renderSize = CGSize(width: outW, height: outH); vc.frameDuration = CMTime(value: 1, timescale: 30)
   let ins = AVMutableVideoCompositionInstruction(); ins.timeRange = CMTimeRange(start: .zero, duration: comp.duration)
   let li = AVMutableVideoCompositionLayerInstruction(assetTrack: cv)
-  let k = 1920 / crop.width
+  let k = outW / crop.width
   li.setTransform(CGAffineTransform(translationX: -crop.minX, y: -crop.minY).concatenating(CGAffineTransform(scaleX: k, y: k)), at: .zero)
   ins.layerInstructions = [li]; vc.instructions = [ins]
   let out = URL(fileURLWithPath: a[3]); try? FileManager.default.removeItem(at: out)
-  let ex = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetHighestQuality)!
+  let ex = AVAssetExportSession(asset: comp, presetName: draft ? AVAssetExportPresetMediumQuality : AVAssetExportPresetHighestQuality)!
   ex.outputURL = out; ex.outputFileType = .mp4; ex.videoComposition = vc
   await ex.export()
   print(ex.status == .completed ? "готово: \(a[3])" : "ошибка: \(String(describing: ex.error))")
