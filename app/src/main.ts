@@ -96,7 +96,11 @@ async function modelPicture(title: string, model: string, size: number): Promise
 // A colour picture of the model → the lens look. `range` fixes the brightness range (animation frames share the first one's,
 // otherwise every frame would be stretched on its own and the model would flicker).
 // 28.11 owner: «models sharper» — gentler local sharpening (it made fine texture grainy), a few flat tone levels, crisp outlines
-const LENS_SHARP = 1.1, LENS_LEVELS = 0, LENS_EDGE = 0   // tried 0.5 / 6 / 0.32 — blotchy, kept as before
+// 28.11 owner chose variant C (compare.html): light and shade 1 in 1 as the original — no sharpening, no dark outlines —
+// laid onto the lens's 16 grey levels with an ordered (Bayer) dither: smooth gradients instead of bands, and the dot grid
+// stays put from frame to frame (an error-diffusion dither would shimmer in the animation)
+const LENS_SHARP = 0, LENS_LEVELS = 0, LENS_EDGE = 0, LENS_OUTLINE = 0
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 function lensify(bmp: CanvasImageSource & { width: number; height: number }, size: number, range?: [number, number]) {
       const c = document.createElement('canvas'); c.width = c.height = size
       const ctx = c.getContext('2d')!
@@ -140,12 +144,13 @@ function lensify(bmp: CanvasImageSource & { width: number; height: number }, siz
           const t = tone
           const gx = t[p - size + 1] + 2 * t[p + 1] + t[p + size + 1] - t[p - size - 1] - 2 * t[p - 1] - t[p + size - 1]
           const gy = t[p + size - 1] + 2 * t[p + size] + t[p + size + 1] - t[p - size - 1] - 2 * t[p - size] - t[p - size + 1]
-          e = Math.min(1, Math.hypot(gx, gy) * 0.9)
+          e = Math.min(1, Math.hypot(gx, gy) * 0.9) * LENS_OUTLINE
           if (LENS_EDGE) e = e > LENS_EDGE ? 1 : e * 0.4               // 28.11: crisp outlines instead of soft halos
         }
         let t0 = tone[p] / Math.max(alpha[p], 0.01)
         if (LENS_LEVELS) t0 = Math.round(t0 * LENS_LEVELS) / LENS_LEVELS  // 28.11: flat tone areas — no grainy texture
-        const v = (14 + 225 * t0 * t0) * (1 - 0.85 * e)          // the lens lifts darks, so keep the range low
+        let v = (10 + 245 * Math.pow(t0, 1.25)) * (1 - 0.85 * e)
+        v = Math.min(255, Math.max(0, Math.floor((v + (BAYER4[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * 17) / 17 + 0.5) * 17))   // 16 levels
         d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.round(alpha[p] * 255)
       }
       ctx.putImageData(img, 0, 0)
