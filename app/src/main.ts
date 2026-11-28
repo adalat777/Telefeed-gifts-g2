@@ -341,6 +341,8 @@ async function playModel(d: Deal) {
   while (frames.some((f) => !f) && deals[idx]?.id === d.id && animView() && !asleep) await new Promise((res) => setTimeout(res, 50))
   if (deals[idx]?.id !== d.id || !animView() || asleep) { animated.delete(d.id); return }
   animId = d.id
+  // the film: start only together with the colour card — wait for the shared clock of this gift (owner 28.11: «no jump»)
+  if (filmQuiet) { const w0 = performance.now(); while (!filmClock.has(d.id) && performance.now() - w0 < 1500) await new Promise((res) => setTimeout(res, 10)) }
   // loops without a stop while this deal is on the glance; leaves → stops (and starts again when you come back)
   // A steady pace: the lens takes ~N ms per frame, so we step through the frames with ONE fixed stride (every frame,
   // every 2nd…) at an even rhythm, instead of jumping to "whatever frame the clock says" — that made uneven jumps.
@@ -1480,7 +1482,7 @@ if (window.parent !== window) addEventListener('message', async (ev) => {
       while (fr && fr.some((f) => !f)) await new Promise((res) => setTimeout(res, 50))   // every frame, not just half
       loadFull(d); ok++
     }
-    window.parent.postMessage({ tgWarmed: ok }, '*')
+    window.parent.postMessage({ tgWarmed: ok, ids: deals.slice(0, m.tgWarm).map((d) => d.id) }, '*')
   }
 })
 

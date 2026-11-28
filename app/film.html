@@ -308,15 +308,17 @@ const fmt=(n)=>Math.round(n).toLocaleString('en')
 const priceTxt=(d)=>d.cur==='STARS'?fmt(d.price)+' ⭐':d.price+' GRAM'
 // 14 · the colour card is a TeleFeed card; 5 · it plays the gift's own animation, frame by frame with the lens
 let cardAnim=null,cardAnimId='',cardFree=0,cardEpoch=0,lensLag=40
+const cardCache=new Map()   // the card animations, fetched ahead (owner 28.11: «minimum delay»)
+function cardJson(id){const k=String(id).toLowerCase();if(!cardCache.has(k))cardCache.set(k,fetch(`/frag/gift/${k}.lottie.json`).then(r=>r.ok?r.json():null).catch(()=>null));return cardCache.get(k)}
 async function cardLottie(d){if(!window.lottie||cardAnimId===d.id)return
   cardAnimId=d.id;cardEpoch=0;if(cardAnim){cardAnim.destroy();cardAnim=null}
-  try{const r=await fetch(`/frag/gift/${String(d.id).toLowerCase()}.lottie.json`);if(!r.ok||cardAnimId!==d.id)return
-    const data=await r.json();if(cardAnimId!==d.id)return
-    cardAnim=lottie.loadAnimation({container:$('cardLot'),renderer:'canvas',loop:true,autoplay:false,animationData:data,rendererSettings:{preserveAspectRatio:'xMidYMid slice'}})
+  try{const data=await cardJson(d.id);if(!data||cardAnimId!==d.id)return
+    cardAnim=lottie.loadAnimation({container:$('cardLot'),renderer:'canvas',loop:true,autoplay:false,animationData:structuredClone(data),rendererSettings:{preserveAspectRatio:'xMidYMid slice'}})
     cardAnim.addEventListener('DOMLoaded',()=>{$('cardImg').style.opacity=0
       // owner 28.11 «the motion is not parallel»: ONE clock for the card and the lens — the card draws the frame of this
       // moment on every screen refresh, and the lens is told the same clock, so both show the same instant of the animation
-      cardEpoch=Date.now();lensMsg({tgClock:{id:d.id,epoch:cardEpoch}})})}catch{}}
+      // both start together a moment from now, from the first frame
+      cardEpoch=Date.now()+120;lensMsg({tgClock:{id:d.id,epoch:cardEpoch}})})}catch{}}
 ;(function tick(){if(cardAnim&&cardEpoch){const fr=cardAnim.frameRate||60,n=cardAnim.totalFrames
   const sec=Math.max(0,Date.now()-cardEpoch-lensLag)/1000;cardAnim.goToAndStop((sec*fr)%n,true)}requestAnimationFrame(tick)})()
 function card(){const d=deals[di];if(!d)return
@@ -461,9 +463,9 @@ if(AUTO!==null){$('play').style.display='none';$('prep').style.display='flex'
   let started=false
   const go=()=>{if(started)return;started=true;$('prep').style.display='none';$('mark').style.display='block'
     setTimeout(()=>{$('mark').style.display='none';run()},5000)}
-  addEventListener('message',(e)=>{if(e.data&&e.data.tgWarmed!==undefined)go()})
+  addEventListener('message',async(e)=>{if(e.data&&e.data.tgWarmed!==undefined){await Promise.all((e.data.ids||[]).map(cardJson));go()}})
   setTimeout(()=>{const w=$('lens').contentWindow;if(w&&!w.__deal)key('Enter')},1200)   // the pairing code screen — skip it
-  setTimeout(()=>lensMsg({tgWarm:5}),2500)
+  setTimeout(()=>lensMsg({tgWarm:10}),2500)
   setTimeout(go,(+AUTO||45)*1000)}
 </script>
 </body></html>
