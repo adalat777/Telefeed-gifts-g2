@@ -27,7 +27,7 @@ if os.path.exists(extra):
     plan["lines"].append({"file": extra, "start_ms": start[9] + 11000})
 plan_path = os.path.join(d, "plan3.json")
 json.dump(plan, open(plan_path, "w"))
-WAIT = 12                                    # the lens loads its deals before the film starts
+WAIT = 16                                    # the lens loads its deals before the film starts
 url = f"http://localhost:5173/film.html?auto={WAIT}&plan=" + ",".join(str(s) for s in secs)
 mov = time.strftime(f"/tmp/tf_film_{name}_%H%M%S.mov")
 # the mouse to the left edge, outside the film's rectangle (a corner would pop up the Dock)
@@ -35,8 +35,16 @@ subprocess.run(["swift", "-e", "import CoreGraphics; CGWarpMouseCursorPosition(C
                capture_output=True)
 subprocess.run(["osascript", "-e", 'tell application "Safari" to activate',
                 "-e", f'tell application "Safari" to make new document with properties {{URL:"{url}"}}',
-                "-e", 'delay 1', "-e", 'tell application "Safari" to set bounds of front window to {0, 25, 1440, 900}'])
+                "-e", 'delay 1', "-e", 'tell application "Safari" to set bounds of front window to {0, 25, 1440, 820}'])
 length = int(WAIT + ms / 1000 + 14)
+# where the film is on the screen: the page shows a magenta screen exactly over the film while it waits
+time.sleep(3)
+subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'])
+time.sleep(1)
+subprocess.run(["screencapture", "-x", "/tmp/tf_film_rect.png"])
+r = subprocess.run(["swift", os.path.join(HERE, "findrect.swift"), "/tmp/tf_film_rect.png"], capture_output=True, text=True).stdout.split()
+CROP = r if len(r) == 4 else ["36", "187", "2808", "1580"]
+print("кадр фильма на экране:", " ".join(CROP), flush=True)
 rec = subprocess.Popen(["screencapture", "-v", "-V" + str(length), mov])
 for _ in range(3):                        # before the film starts — keep Safari in front
     time.sleep((WAIT - 2) / 3)
@@ -44,7 +52,5 @@ for _ in range(3):                        # before the film starts — keep Safa
 print("пишу", mov, "—", length, "с, не трогайте Мак", flush=True)
 rec.wait()
 subprocess.run(["osascript", "-e", 'tell application "Safari" to close front document'])
-# the film on the recording: Safari's page below its toolbar, 16:9; a little trimmed on every side
-CROP = ["36", "187", "2808", "1580"]
 subprocess.run(["swift", os.path.join(HERE, "mux2.swift"), mov, plan_path, out, *CROP], check=True)
 print(json.dumps({"mov": mov, "plan": plan_path, "out": out}))
