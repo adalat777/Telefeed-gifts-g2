@@ -13,7 +13,7 @@ lines = json.load(open(os.path.join(d, "lines.json")))
 secs = [x["sec"] for x in lines]
 # the same timeline as film.html (PAD, MIN, EXTRA) — each line starts 0.2 s into its scene
 PAD = 700
-MIN = [3200, 0, 0, 0, 0, 0, 0, 6500, 0, 4800, 7600, 7400, 5600]
+MIN = [3200, 0, 0, 0, 0, 0, 0, 6500, 0, 17400, 7600, 7400, 5600]
 EXTRA = [0, 1200, 600, 0, 600, 600, 0, 0, 600, 0, 600, 600, 0]
 assert len(secs) == len(MIN), f"нужно {len(MIN)} фраз, в lines.json — {len(secs)}"
 start, acc = [], 0
@@ -21,6 +21,10 @@ for i, s in enumerate(secs):
     start.append(acc); acc += max(MIN[i], s * 1000 + PAD + EXTRA[i])
 ms = acc + 300
 plan = {"ms": ms, "lines": [{"file": x["file"], "start_ms": start[i] + 200} for i, x in enumerate(lines)]}
+# 28.11: a second line in the TeleFeed scene — when the gift's full info shows up (film.html: at(9, 10900))
+extra = os.path.join(d, "line10b.mp3")
+if os.path.exists(extra):
+    plan["lines"].append({"file": extra, "start_ms": start[9] + 11000})
 plan_path = os.path.join(d, "plan3.json")
 json.dump(plan, open(plan_path, "w"))
 WAIT = 12                                    # the lens loads its deals before the film starts

@@ -102,6 +102,27 @@
   .kb .r{display:flex;gap:6px}
   .kb .r div{flex:1;background:#2b3366;border-radius:10px;text-align:center;padding:9px 2px;font-size:14px;font-weight:600;white-space:nowrap;transition:all .3s}
   .kb .r div.press{background:#5046e5;transform:scale(.95)}
+  /* 28.11 the real TeleFeed mini app (owner: open after the bot's message, the original splash, then the gift's full info) */
+  #tfApp{position:absolute;inset:0;background:#000;opacity:0;transform:translateY(60px);transition:all .6s cubic-bezier(.2,.8,.2,1);z-index:5;border-radius:64px;overflow:hidden}
+  #tfApp.on{opacity:1;transform:none}
+  #tfApp .mbar{height:96px;background:#16181f;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 14px;font-size:19px;color:#e8eaf3}
+  #tfApp .mbar b{font-size:20px}#tfApp .mbar span{color:#6ea8ff}
+  #tfFrame{position:absolute;left:0;top:96px;width:390px;height:678px;border:0;transform-origin:0 0;transform:scale(1.1282);background:#0b0b10}
+  /* 28.11 owner: «the latest iPhone» — thin black bezel, titanium frame, Dynamic Island, status bar, side buttons (drawn, no Apple artwork) */
+  #phone{width:430px;height:900px;top:30px;border-radius:72px;background:#000;
+    box-shadow:0 0 0 11px #050505,0 0 0 14px #6f6a63,0 0 0 15px #a59f96,0 0 0 17px #3a3733,0 60px 160px rgba(0,0,0,.65)}
+  #phone::before{content:"";position:absolute;left:50%;top:14px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:30;box-shadow:inset 0 0 0 1px #111}
+  #phone .sb{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 40px 0 48px;font:600 18px -apple-system,system-ui;color:#fff;z-index:29;pointer-events:none}
+  #phone .sb i{font-style:normal;display:flex;gap:7px;align-items:center}
+  #phone .sb .bat{width:27px;height:13px;border:1.5px solid rgba(255,255,255,.55);border-radius:4px;position:relative}
+  #phone .sb .bat::after{content:"";position:absolute;inset:1.5px;right:5px;background:#fff;border-radius:2px}
+  #phone .bar{height:120px;padding-top:54px;box-sizing:border-box}
+  #phoneS .btn{position:absolute;width:5px;border-radius:3px;background:linear-gradient(90deg,#8a847b,#5a5650)}
+  #chat{height:780px}
+  #phone .scr{top:120px}
+  #tfApp{border-radius:72px}
+  #tfApp .mbar{height:108px;padding-bottom:14px}
+  #tfFrame{top:108px;width:382px;height:701px;transform:scale(1.1257)}
   #play{position:fixed;right:16px;bottom:16px;z-index:9;font:600 16px system-ui;padding:10px 18px;border-radius:999px;border:0;background:#4338ca;color:#fff;cursor:pointer}
 </style></head>
 <body>
@@ -115,11 +136,12 @@
     <div id="arrow">→</div>
   </div>
   <div id="lensBox"><div class="tag">what your Even G2 shows</div><iframe id="lens" src="/?demo"></iframe></div>
-  <div class="scene" id="phoneS"><div id="phone">
+  <div class="scene" id="phoneS"><div class="btn" style="left:1061px;top:200px;height:34px"></div><div class="btn" style="left:1061px;top:262px;height:62px"></div><div class="btn" style="left:1061px;top:338px;height:62px"></div><div class="btn" style="left:1527px;top:286px;height:96px"></div><div id="phone"><div class="sb"><span>9:41</span><i><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="17" height="13" viewBox="0 0 17 13"><path d="M8.5 12.5l2.4-2.9a3.6 3.6 0 0 0-4.8 0zM3.6 7.4l1.5 1.8a5.3 5.3 0 0 1 6.8 0l1.5-1.8a7.7 7.7 0 0 0-9.8 0zM.6 3.8l1.5 1.8a10 10 0 0 1 12.8 0l1.5-1.8a12.4 12.4 0 0 0-15.8 0z" fill="#fff"/></svg><span class="bat"></span></i></div>
     <div class="bar"><div class="ava" id="ava"></div><div class="nm" id="nm">TeleGift<small>bot</small></div></div>
     <div id="chat"><div class="msg" id="msg"><img id="msgImg" alt=""><div class="tx" id="msgT"></div>
       <div class="btns"><div id="b1">🎁 Open gift</div><div id="b2">📱 Open in TeleFeed</div></div></div>
       <div id="app"></div></div>
+    <div id="tfApp"><div class="mbar"><span>✕ Close</span><b>TeleFeed</b><span>⋯</span></div><iframe id="tfFrame" src="about:blank"></iframe></div>
     <div class="scr" id="inlineS">
       <div class="bub them on" style="top:30px">found anything good today? 👀</div>
       <div class="bub me" id="inSent" style="top:96px;right:16px"></div>
@@ -149,6 +171,7 @@ addEventListener('resize',fit);fit()
   for(let i=0;i<46;i++){const o=document.createElement('div');o.className='bokeh';const s=14+Math.random()*60;o.style.width=o.style.height=s+'px';o.style.left=Math.random()*2400+'px';o.style.top=(500+Math.random()*560)+'px';o.style.background=cols[i%5];o.style.opacity=.18+Math.random()*.35;o.style.animationDuration=(5+Math.random()*8)+'s';st.appendChild(o)}})()
 
 const API='https://g2.77-216-135-201.sslip.io'
+const TF=new URLSearchParams(location.search).get('tf')||'http://localhost:8081'   // TeleFeed (on the Mac: ssh -N -L 8081:127.0.0.1:8080 root@<server>)
 let deals=[],di=0
 const img=(slug)=>`https://nft.fragment.com/gift/${String(slug).toLowerCase()}.large.jpg`
 const usd=(d)=>d.usd?`$${d.usd>=10?Math.round(d.usd):d.usd.toFixed(2)}`:''
@@ -187,7 +210,7 @@ function scene(...ids){for(const s of document.querySelectorAll('.scene'))s.clas
 const PAD=700
 // 13 scenes: 0 intro · 1 live · 2 swipe · 3–5 tap ×3 · 6 2× tap · 7 street · 8 hold · 9 TeleFeed · 10 inline · 11 /settings · 12 end
 const LINE=(new URLSearchParams(location.search).get('plan')||'1.4,6,5.9,4.5,2.6,5.3,2.1,6.2,3.5,3.9,4.5,5,3.4').split(',').map(Number)
-const MIN=[3200,0,0,0,0,0,0,6500,0,4800,7600,7400,5600]  // a scene never shorter than this (ms)
+const MIN=[3200,0,0,0,0,0,0,6500,0,17400,7600,7400,5600]  // a scene never shorter than this (ms)
 const EXTRA=[0,1200,600,0,600,600,0,0,600,0,600,600,0]   // a little more time to look (ms)
 const START=[];let acc=0
 LINE.forEach((sec,i)=>{START.push(acc);acc+=Math.max(MIN[i]||0,sec*1000+PAD+(EXTRA[i]||0))})
@@ -207,9 +230,10 @@ at(7,3000,()=>{key('ArrowUp')})
 at(8,0,()=>{scene('bgPhone','phoneS');document.body.className='phone';cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('msg').classList.add('on'),700)})
 at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps')})
 at(9,900,()=>$('b2').classList.add('press'))
-at(9,1600,()=>{$('b2').classList.remove('press');$('app').classList.add('on')})
+at(9,1600,()=>{$('b2').classList.remove('press');const d=deals[di];$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d?d.id:'');$('tfApp').classList.add('on')})
+at(9,10900,()=>cap('','Right on the gift you picked on your glasses'))
 // 10 · inline mode: in a chat with a friend type @telefeedgifts_ai_bot <gift> → live deals → tap one → it is sent
-at(10,0,()=>{cap('INLINE','Share live deals in any chat');$('msg').classList.remove('on');$('app').classList.remove('on');$('inlineS').classList.add('on');$('nm').innerHTML='Alex<small>online</small>';$('ava').style.background='linear-gradient(135deg,#f59e0b,#ef4444)';$('lensBox').classList.remove('on');document.body.className='phone';typeInline()})
+at(10,0,()=>{$('tfApp').classList.remove('on');setTimeout(()=>$('tfFrame').src='about:blank',700);cap('INLINE','Share live deals in any chat');$('msg').classList.remove('on');$('app').classList.remove('on');$('inlineS').classList.add('on');$('nm').innerHTML='Alex<small>online</small>';$('ava').style.background='linear-gradient(135deg,#f59e0b,#ef4444)';$('lensBox').classList.remove('on');document.body.className='phone';typeInline()})
 at(10,3600,()=>{const r=document.querySelector('#inRes .in-row');r&&r.classList.add('press')})
 at(10,4300,()=>{$('inRes').classList.remove('on');$('inBox').innerHTML='<span class="caret"></span>';$('inSent').classList.add('on')})
 // 11 · /settings: the bot answers with its keyboard, × and quiet hours get picked
