@@ -85,7 +85,7 @@
       <div class="btns"><div id="b1">🎁 Open gift</div><div id="b2">📱 Open in TeleFeed</div></div></div>
       <div id="app"></div></div></div></div>
   <div class="scene" id="intro"><img src="/film/logo-dark.svg" alt=""><h1>TELEGIFT</h1><p>Glance · for Even G2</p></div>
-  <div class="scene" id="end"><img src="/film/logo-dark.svg" alt=""><h2>TeleGift Glance</h2><p>Underpriced Telegram Gifts — in the corner of your eye</p><p style="font-size:22px;opacity:.7">github.com/adalat777/Telefeed-gifts-g2 · data, not financial advice</p></div>
+  <div class="scene" id="end"><img src="/film/logo-dark.svg" alt=""><h2>TeleGift Glance</h2><p>The world of Telegram gifts — easy and clear</p><p style="font-size:22px;opacity:.7">github.com/adalat777/Telefeed-gifts-g2 · data, not financial advice</p></div>
   <div id="cap"></div>
 </div>
 <button id="play" onclick="run()">▶ Play</button>
@@ -113,24 +113,31 @@ function key(k){const w=$('lens').contentWindow;w.dispatchEvent(new w.KeyboardEv
 function cap(g,t){const c=$('cap');c.classList.remove('on');setTimeout(()=>{c.innerHTML=(g?`<span class="g">${g}</span>`:'')+t;c.classList.add('on')},250)}
 function capOff(){$('cap').classList.remove('on')}
 function scene(...ids){for(const s of document.querySelectorAll('.scene'))s.classList.toggle('on',ids.includes(s.id))}
+// the timeline follows the voice: ?plan=<seconds of each of the 11 lines> — each scene lasts as long as its line + a breath
+const PAD=700
+const LINE=(new URLSearchParams(location.search).get('plan')||'1.4,6,5.9,4.5,2.6,5.3,2.1,6.2,3.5,3.9,3.4').split(',').map(Number)
+const MIN=[3200,0,0,0,0,0,0,6500,0,4800,4200]          // a scene never shorter than this (ms)
+const EXTRA=[0,1200,600,0,600,600,0,0,600,0,0]          // a little more time to look (ms)
+const START=[];let acc=0
+LINE.forEach((sec,i)=>{START.push(acc);acc+=Math.max(MIN[i]||0,sec*1000+PAD+(EXTRA[i]||0))})
+window.FILM_MS=acc+300
 const T=[]
-const at=(ms,f)=>T.push([ms,f])
-at(0,()=>{scene('intro');document.body.className='';$('lensBox').classList.remove('on');$('arrow').classList.remove('on');$('msg').classList.remove('on');$('app').classList.remove('on')})
-at(3600,()=>{scene('bgSplit','splitL');$('lensBox').classList.add('on');setTimeout(()=>$('arrow').classList.add('on'),800);cap('LIVE','Fresh underpriced gifts — straight to your glasses')})
-at(4200,()=>key('Enter'))
-at(9000,()=>{key('ArrowUp');cap('SWIPE ↑','Next deal')})
-at(13000,()=>{key('ArrowUp');cap('SWIPE ↑','×N to the top clean sale · % below market')})
-at(17000,()=>{key('Enter');cap('TAP','Full gift info: rarity, floors, supply')})
-at(21000,()=>{key('Enter');cap('TAP','Every sale of this model + backdrop, every market')})
-at(25000,()=>{key('Enter');cap('TAP','Who sells the same gift right now')})
-at(29000,()=>{key('d');cap('2× TAP','Back to the feed')})
-at(31500,()=>{scene('bgCity');document.body.className='pov';cap('','On the street — a deal pops up in the corner of your eye')})
-at(35500,()=>{key('ArrowUp');cap('SWIPE ↑','No phone in your hand')})
-at(39500,()=>{scene('bgPhone','phoneS');document.body.className='phone';cap('HOLD','The deal lands in your Telegram');setTimeout(()=>$('msg').classList.add('on'),700)})
-at(44000,()=>{$('b2').classList.add('press');cap('','Open in TeleFeed — the whole market picture')})
-at(44700,()=>{$('b2').classList.remove('press');$('app').classList.add('on')})
-at(49000,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');capOff()})
-setInterval(()=>{try{const d=$('lens').contentWindow.__deal;if(d&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}}catch{}},250)
+const at=(i,dt,f)=>T.push([START[i]+dt,f])
+at(0,0,()=>{scene('intro');document.body.className='';$('lensBox').classList.remove('on');$('arrow').classList.remove('on');$('msg').classList.remove('on');$('app').classList.remove('on')})
+at(1,0,()=>{scene('bgSplit','splitL');$('lensBox').classList.add('on');setTimeout(()=>$('arrow').classList.add('on'),800);cap('LIVE','The best deals in Telegram gifts — in your glasses')})
+at(1,400,()=>key('Enter'))
+at(2,500,()=>{key('ArrowUp');cap('SWIPE ↑','Next gift: the price, and how much cheaper than usual')})
+at(3,1500,()=>{key('Enter');cap('TAP','How rare it is · how many exist')})
+at(4,400,()=>{key('Enter');cap('TAP','What these gifts sold for')})
+at(5,400,()=>{key('Enter');cap('TAP','Who sells the same gift right now')})
+at(6,300,()=>{key('d');cap('2× TAP','Back to the feed')})
+at(7,0,()=>{scene('bgCity');document.body.className='pov';cap('','Out for a walk — a great deal pops up in front of your eyes')})
+at(7,3000,()=>{key('ArrowUp')})
+at(8,0,()=>{scene('bgPhone','phoneS');document.body.className='phone';cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('msg').classList.add('on'),700)})
+at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps')})
+at(9,900,()=>$('b2').classList.add('press'))
+at(9,1600,()=>{$('b2').classList.remove('press');$('app').classList.add('on')})
+at(10,0,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');capOff()})
 let timers=[]
 async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none'
   try{const r=await fetch(API+'/signals?limit=20&minutes=60');deals=(await r.json()).items||[]}catch{}
@@ -138,7 +145,8 @@ async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.disp
 $('lens').addEventListener('load',()=>{const d=$('lens').contentDocument,st=d.createElement('style')
   st.textContent='.pad,.note{display:none!important}html,body{margin:0!important;background:#000!important;height:100%;overflow:hidden}body>div{min-height:0!important;height:100%!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important}.lens-wrap{padding:0!important;border:0!important;background:#000!important;border-radius:0!important;box-shadow:none!important;width:100%!important;max-width:none!important}canvas.lens{width:100%!important;height:auto!important;border-radius:0!important}'
   d.head.appendChild(st)})
-window.FILM_MS=53000
-if(location.search.includes('auto'))run()
+// ?auto=N — start by itself N seconds after the page opened (recording on the Mac), the Play button hidden
+const AUTO=new URLSearchParams(location.search).get('auto')
+if(AUTO!==null){$('play').style.display='none';setTimeout(run,(+AUTO||0)*1000)}
 </script>
 </body></html>
