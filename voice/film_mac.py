@@ -50,7 +50,9 @@ for _ in range(3):                        # before the film starts — keep Safa
     time.sleep((WAIT - 2) / 3)
     subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'])
 print("пишу", mov, "—", length, "с, не трогайте Мак", flush=True)
-rec.wait()
+while rec.poll() is None:                 # 28.11: something else came to the front mid-film (a chat, a notification) — Safari back
+    time.sleep(4)
+    subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'], capture_output=True)
 subprocess.run(["osascript", "-e", 'tell application "Safari" to close front document'])
 subprocess.run(["swift", os.path.join(HERE, "mux2.swift"), mov, plan_path, out, *CROP], check=True)
 print(json.dumps({"mov": mov, "plan": plan_path, "out": out}))
