@@ -282,7 +282,7 @@
   <div class="scene" id="intro"><img src="/film/logo-dark.svg" alt=""><h1>TELEGIFT</h1><p>Glance · for Even G2</p></div>
   <div class="scene" id="end"><img src="/film/logo-dark.svg" alt=""><h2>TeleGift Glance</h2><p>The world of Telegram gifts — easy and clear</p><p class="gh">github.com/adalat777/Telefeed-gifts-g2 · @telefeedgifts_ai_bot</p><p class="na">Data, not financial advice</p></div>
   <iframe id="tfWarm" src="about:blank"></iframe>
-  <div id="mark" style="position:absolute;inset:0;background:#ff00ff;z-index:20;display:none"></div>
+  <div id="mark" style="position:absolute;inset:0;background:#ff00ff;z-index:20;display:none;will-change:transform;transform:translateZ(0)"></div>
   <div id="prep" style="position:absolute;inset:0;background:#05060d;z-index:21;display:none;align-items:center;justify-content:center;color:#5c6288;font:500 28px -apple-system,system-ui;letter-spacing:.06em">Preparing the film…</div>
   <div id="cap"></div>
 </div>
@@ -419,6 +419,9 @@ window.FILM_MS=acc+300
 const T=[]
 const START9_SCROLL=12200   // the gift window is ready by then (it shows up only complete) — then it scrolls down through everything
 let tfReadyAt=0,tfPre=''
+// 28.11 owner «2 pink lines near the gift»: 2-px magenta seams in a scene change — Safari showed for a frame stale pieces of its
+// screen tiles from the magenta marker. The marker is now its own layer (never painted into the page) and is removed after use
+function markGone(){const m=$('mark');if(m)m.remove()}
 // 28.11 owner «a light ray in one frame near the end»: TeleFeed slid DOWN when it closed and its white page showed as a strip at
 // the bottom of the phone for a frame — now it only fades out, in place
 function tfOff(){const a=$('tfApp');a.classList.add('out');a.classList.remove('on')}
@@ -479,7 +482,7 @@ function lensMsg(m){try{$('lens').contentWindow.postMessage(m,'*')}catch{}}
 let timers=[]
 async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none';lensMsg({tgQuiet:true})
   try{const r=await fetch(API+'/signals?limit=60&minutes=60');deals=(await r.json()).items||[]}catch{}
-  di=0;setSetup();$('mark').style.display='none';const FROM=+(new URLSearchParams(location.search).get('from')||0),off=START[FROM]||0   // ?from=N — preview from scene N
+  di=0;setSetup();markGone();const FROM=+(new URLSearchParams(location.search).get('from')||0),off=START[FROM]||0   // ?from=N — preview from scene N
   for(const[ms,f]of T)if(ms>=off)timers.push(setTimeout(f,ms-off))}
 $('lens').addEventListener('load',()=>{const d=$('lens').contentDocument,st=d.createElement('style')
   st.textContent='.pad,.note{display:none!important}html,body{margin:0!important;background:#000!important;height:100%;overflow:hidden}body>div{min-height:0!important;height:100%!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important}.lens-wrap{padding:0!important;border:0!important;background:#000!important;border-radius:0!important;box-shadow:none!important;width:100%!important;max-width:none!important}canvas.lens{width:100%!important;height:auto!important;border-radius:0!important}'
@@ -519,9 +522,9 @@ const AUTO=new URLSearchParams(location.search).get('auto')
 // starts), then the film
 if(AUTO!==null){$('play').style.display='none';$('prep').style.display='flex'
   let started=false
-  const go=()=>{if(started)return;started=true;$('prep').style.display='none';if(!PROBE)$('mark').style.display='block'
+  const go=()=>{if(started)return;started=true;$('prep').style.display='none';if(!PROBE&&$('mark'))$('mark').style.display='block'
     if(PROBE){run();probeT0=probeStart();setTimeout(probeEnd,(+new URLSearchParams(location.search).get('probe')||0)?START[+new URLSearchParams(location.search).get('probe')]+500:START[5]+500);return}
-    setTimeout(()=>{$('mark').style.display='none';run()},5000)}
+    setTimeout(()=>{markGone();run()},5000)}
   addEventListener('message',async(e)=>{if(e.data&&e.data.tgWarmed!==undefined){const ids=e.data.ids||[]
     // TeleFeed with the beach gift (the 4th of the frozen list: 2 swipes + 1 on the beach) is opened NOW, before the film —
     // opening it during the film jerked the bot message and the splash
