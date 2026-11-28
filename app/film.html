@@ -66,6 +66,42 @@
   #end img{width:180px}
   #end h2{font-size:86px;margin:22px 0 6px;letter-spacing:.06em}
   #end p{font-size:30px;color:#9aa3c7;margin:6px}
+  /* 28.11 fixes: no cursor; caption never sits on the phone; the end card keeps moving (a still screen gives the recorder no frames) */
+  html,body,*{cursor:none!important}
+  #cap{bottom:44px}
+  #cap.on{text-shadow:0 2px 18px rgba(0,0,0,.8)}
+  #phone{top:40px;height:860px}
+  #chat{height:750px}
+  #end img{animation:endFloat 4s ease-in-out infinite}
+  @keyframes endFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(4deg)}}
+  #end .gh{font-size:30px;color:#c9d1f5;opacity:.9;margin-top:26px;letter-spacing:.02em}
+  #end .na{font-size:24px;color:#9aa3c7;opacity:.8}
+  /* inline mode: a chat with a friend, typing @bot <gift> */
+  #phone .scr{position:absolute;left:0;right:0;top:110px;bottom:0;background:#0e1226;opacity:0;transition:opacity .5s}
+  #phone .scr.on{opacity:1}
+  .in-bar{position:absolute;left:0;right:0;bottom:0;height:78px;background:#151a33;display:flex;align-items:center;padding:0 16px}
+  .in-box{flex:1;height:48px;border-radius:24px;background:#0b0e1f;display:flex;align-items:center;padding:0 18px;font-size:20px;color:#fff;white-space:nowrap;overflow:hidden}
+  .in-box .bot{color:#7aa7ff}
+  .in-box .caret{display:inline-block;width:2px;height:24px;background:#7aa7ff;margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .in-res{position:absolute;left:0;right:0;bottom:78px;background:#151a33;border-radius:18px 18px 0 0;padding:6px 0;transform:translateY(30px);opacity:0;transition:all .5s cubic-bezier(.2,.8,.2,1)}
+  .in-res.on{transform:none;opacity:1}
+  .in-row{display:flex;gap:14px;align-items:center;padding:10px 16px;transition:background .3s}
+  .in-row.press{background:#2b3366}
+  .in-row img{width:58px;height:58px;border-radius:10px;object-fit:cover;flex:none;background:#222}
+  .in-row b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .in-row small{display:block;font-size:14px;color:#8a93b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+  .in-row div{min-width:0}
+  .bub{position:absolute;max-width:330px;border-radius:20px;padding:12px 16px;font-size:17px;line-height:1.38;opacity:0;transform:translateY(20px);transition:all .6s cubic-bezier(.2,.8,.2,1);white-space:pre-line}
+  .bub.on{opacity:1;transform:none}
+  .bub.me{right:16px;background:#4338ca;border-radius:20px 20px 6px 20px}
+  .bub.them{left:16px;background:#1c2244;border-radius:20px 20px 20px 6px}
+  .bub .via{display:block;font-size:13px;color:#a9b4ff;margin-bottom:4px}
+  /* /settings: the bot's own keyboard */
+  .kb{display:grid;gap:6px;padding:10px 0 0}
+  .kb .r{display:flex;gap:6px}
+  .kb .r div{flex:1;background:#2b3366;border-radius:10px;text-align:center;padding:9px 2px;font-size:14px;font-weight:600;white-space:nowrap;transition:all .3s}
+  .kb .r div.press{background:#5046e5;transform:scale(.95)}
   #play{position:fixed;right:16px;bottom:16px;z-index:9;font:600 16px system-ui;padding:10px 18px;border-radius:999px;border:0;background:#4338ca;color:#fff;cursor:pointer}
 </style></head>
 <body>
@@ -80,12 +116,23 @@
   </div>
   <div id="lensBox"><div class="tag">what your Even G2 shows</div><iframe id="lens" src="/?demo"></iframe></div>
   <div class="scene" id="phoneS"><div id="phone">
-    <div class="bar"><div class="ava"></div><div class="nm">TeleGift<small>bot</small></div></div>
+    <div class="bar"><div class="ava" id="ava"></div><div class="nm" id="nm">TeleGift<small>bot</small></div></div>
     <div id="chat"><div class="msg" id="msg"><img id="msgImg" alt=""><div class="tx" id="msgT"></div>
       <div class="btns"><div id="b1">🎁 Open gift</div><div id="b2">📱 Open in TeleFeed</div></div></div>
-      <div id="app"></div></div></div></div>
+      <div id="app"></div></div>
+    <div class="scr" id="inlineS">
+      <div class="bub them on" style="top:30px">found anything good today? 👀</div>
+      <div class="bub me" id="inSent" style="top:96px;right:16px"></div>
+      <div class="in-res" id="inRes"></div>
+      <div class="in-bar"><div class="in-box" id="inBox"></div></div>
+    </div>
+    <div class="scr" id="setS">
+      <div class="bub me" id="setCmd" style="top:24px">/settings</div>
+      <div class="bub them" id="setMsg" style="top:86px;max-width:392px;left:12px;font-size:16px"></div>
+    </div></div></div>
   <div class="scene" id="intro"><img src="/film/logo-dark.svg" alt=""><h1>TELEGIFT</h1><p>Glance · for Even G2</p></div>
-  <div class="scene" id="end"><img src="/film/logo-dark.svg" alt=""><h2>TeleGift Glance</h2><p>The world of Telegram gifts — easy and clear</p><p style="font-size:22px;opacity:.7">github.com/adalat777/Telefeed-gifts-g2 · data, not financial advice</p></div>
+  <div class="scene" id="end"><img src="/film/logo-dark.svg" alt=""><h2>TeleGift Glance</h2><p>The world of Telegram gifts — easy and clear</p><p class="gh">github.com/adalat777/Telefeed-gifts-g2 · @telefeedgifts_ai_bot</p><p class="na">Data, not financial advice</p></div>
+  <div id="mark" style="position:absolute;inset:0;background:#ff00ff;z-index:20;display:none"></div>
   <div id="cap"></div>
 </div>
 <button id="play" onclick="run()">▶ Play</button>
@@ -109,15 +156,39 @@ function card(){const d=deals[di];if(!d)return
   $('cardImg').src=img(d.id);$('cardT').textContent=`${d.title} #${d.num}`;$('cardS').textContent=`${d.model} · ${d.backdrop}`
   $('cardP').textContent=`${d.cur==='STARS'?Math.round(d.price).toLocaleString('en')+' ★':d.price+' GRAM'}  ${usd(d)?'≈ '+usd(d):''}`;$('cardX').textContent=`↗ ${d.x}×`
   $('msgImg').src=img(d.id);$('msgT').innerHTML=`<b>${d.title} #${d.num}</b><br>${d.model} · ${d.backdrop}<br>${$('cardP').textContent} · ↗ ${d.x}× to the top sale`}
+const MK={telegram:'Telegram',mrkt:'MRKT',portals:'Portals',tonnel:'Tonnel',onchain:'On-chain'}
+const priceTxt=(d)=>d.cur==='STARS'?Math.round(d.price).toLocaleString('en')+' ⭐':d.price+' GRAM'
+let inlineWord=''
+function inlineSetup(){   // the friend's chat: search word = the first deal's collection, results — the live deals that match it
+  if(!deals.length)return
+  const cnt={};for(const d of deals){const w=String(d.title).split(' ')[0];cnt[w]=(cnt[w]||0)+1}
+  inlineWord=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]          // the collection with the most live deals → a full list
+  const hits=deals.filter(d=>String(d.title).toLowerCase().includes(inlineWord.toLowerCase())).slice(0,4),d0=hits[0]
+  $('inRes').innerHTML=hits.map(d=>`<div class="in-row"><img src="${img(d.id).replace('.large.','.small.')}" alt=""><div><b>${d.title} #${d.num} · ↗ ${d.x}×</b><small>${priceTxt(d)}${d.usd?' ≈$'+d.usd:''} · ${MK[d.market]||d.market} · ${d.model} · ${d.backdrop}</small></div></div>`).join('')
+  $('inSent').innerHTML=`<span class="via">via @telefeedgifts_ai_bot</span>🎁 ${d0.title} #${d0.num}\n${d0.model} · ${d0.backdrop}\n💰 ${priceTxt(d0)}${d0.usd?' (≈$'+d0.usd+')':''} on ${MK[d0.market]||d0.market}\n📈 ×${d0.x} vs. the top sale`
+  $('inBox').innerHTML='<span class="caret"></span>'}
+function typeInline(){const full='@telefeedgifts_ai_bot '+inlineWord;let i=0
+  const step=()=>{i++;const t=full.slice(0,i),b='@telefeedgifts_ai_bot'
+    $('inBox').innerHTML=(t.length<=b.length?`<span class="bot">${t}</span>`:`<span class="bot">${b}</span>&nbsp;${t.slice(b.length+1)}`)+'<span class="caret"></span>'
+    if(i===full.length)setTimeout(()=>$('inRes').classList.add('on'),250);else timers.push(setTimeout(step,i<21?45:110))}
+  step()}
+const SET_TXT='⚙️ <b>What your glasses show</b>\n\n• Show deals from: <span id="sx">×1.75 (all)</span>\n• Minimum resell profit: any\n• Marketplaces: all\n• Quiet hours (no pop-ups): <span id="sq">off</span>\n• Gift animation: loops'
+const KB=[['x',['✓ all ×','×2+','×2.5+','×3+','×4+','×5+']],['m',['✓ any $','$2+','$5+','$10+','$25+','$50+']],
+  ['k',['✓ Telegram','✓ MRKT','✓ Portals']],['k',['✓ Tonnel','✓ On-chain']],['q',['✓ no quiet hours','quiet 23–8','quiet 0–8','quiet 22–9']],['a',['✓ animation: loop','· animation: once']]]
+function setSetup(){$('setMsg').innerHTML=SET_TXT+'<div class="kb">'+KB.map(([g,r])=>`<div class="r">${r.map(t=>`<div data-g="${g}">${t}</div>`).join('')}</div>`).join('')+'</div>'}
+function pick(g,label){const bs=[...document.querySelectorAll(`#setMsg .kb div[data-g="${g}"]`)];const b=bs.find(x=>x.textContent.replace('✓ ','')===label);if(!b)return
+  b.classList.add('press');setTimeout(()=>{b.classList.remove('press');bs.forEach(x=>x.textContent=x.textContent.replace('✓ ',''));b.textContent='✓ '+label
+    if(g==='x')$('sx').textContent=label.replace('+','');if(g==='q')$('sq').textContent='23:00–08:00'},350)}
 function key(k){const w=$('lens').contentWindow;w.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}))}
 function cap(g,t){const c=$('cap');c.classList.remove('on');setTimeout(()=>{c.innerHTML=(g?`<span class="g">${g}</span>`:'')+t;c.classList.add('on')},250)}
 function capOff(){$('cap').classList.remove('on')}
 function scene(...ids){for(const s of document.querySelectorAll('.scene'))s.classList.toggle('on',ids.includes(s.id))}
 // the timeline follows the voice: ?plan=<seconds of each of the 11 lines> — each scene lasts as long as its line + a breath
 const PAD=700
-const LINE=(new URLSearchParams(location.search).get('plan')||'1.4,6,5.9,4.5,2.6,5.3,2.1,6.2,3.5,3.9,3.4').split(',').map(Number)
-const MIN=[3200,0,0,0,0,0,0,6500,0,4800,4200]          // a scene never shorter than this (ms)
-const EXTRA=[0,1200,600,0,600,600,0,0,600,0,0]          // a little more time to look (ms)
+// 13 scenes: 0 intro · 1 live · 2 swipe · 3–5 tap ×3 · 6 2× tap · 7 street · 8 hold · 9 TeleFeed · 10 inline · 11 /settings · 12 end
+const LINE=(new URLSearchParams(location.search).get('plan')||'1.4,6,5.9,4.5,2.6,5.3,2.1,6.2,3.5,3.9,4.5,5,3.4').split(',').map(Number)
+const MIN=[3200,0,0,0,0,0,0,6500,0,4800,7600,7400,5600]  // a scene never shorter than this (ms)
+const EXTRA=[0,1200,600,0,600,600,0,0,600,0,600,600,0]   // a little more time to look (ms)
 const START=[];let acc=0
 LINE.forEach((sec,i)=>{START.push(acc);acc+=Math.max(MIN[i]||0,sec*1000+PAD+(EXTRA[i]||0))})
 window.FILM_MS=acc+300
@@ -137,17 +208,27 @@ at(8,0,()=>{scene('bgPhone','phoneS');document.body.className='phone';cap('HOLD'
 at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps')})
 at(9,900,()=>$('b2').classList.add('press'))
 at(9,1600,()=>{$('b2').classList.remove('press');$('app').classList.add('on')})
-at(10,0,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');capOff()})
+// 10 · inline mode: in a chat with a friend type @telefeedgifts_ai_bot <gift> → live deals → tap one → it is sent
+at(10,0,()=>{cap('INLINE','Share live deals in any chat');$('msg').classList.remove('on');$('app').classList.remove('on');$('inlineS').classList.add('on');$('nm').innerHTML='Alex<small>online</small>';$('ava').style.background='linear-gradient(135deg,#f59e0b,#ef4444)';$('lensBox').classList.remove('on');document.body.className='phone';typeInline()})
+at(10,3600,()=>{const r=document.querySelector('#inRes .in-row');r&&r.classList.add('press')})
+at(10,4300,()=>{$('inRes').classList.remove('on');$('inBox').innerHTML='<span class="caret"></span>';$('inSent').classList.add('on')})
+// 11 · /settings: the bot answers with its keyboard, × and quiet hours get picked
+at(11,0,()=>{cap('/settings','You choose what reaches your glasses');$('inlineS').classList.remove('on');$('nm').innerHTML='TeleGift<small>bot</small>';$('ava').style.background='';$('setS').classList.add('on');setTimeout(()=>$('setCmd').classList.add('on'),200);setTimeout(()=>$('setMsg').classList.add('on'),900)})
+at(11,2600,()=>pick('x','×3+'))
+at(11,4200,()=>pick('q','quiet 23–8'))
+at(12,0,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');$('setS').classList.remove('on');capOff()})
 addEventListener('message',(ev)=>{const d=ev.data&&ev.data.tgDeal;if(d&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}})
 let timers=[]
 async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none'
-  try{const r=await fetch(API+'/signals?limit=20&minutes=60');deals=(await r.json()).items||[]}catch{}
-  di=0;card();for(const[ms,f]of T)timers.push(setTimeout(f,ms))}
+  try{const r=await fetch(API+'/signals?limit=60&minutes=60');deals=(await r.json()).items||[]}catch{}
+  di=0;card();inlineSetup();setSetup();$('mark').style.display='none';const FROM=+(new URLSearchParams(location.search).get('from')||0),off=START[FROM]||0   // ?from=N — preview from scene N
+  for(const[ms,f]of T)if(ms>=off)timers.push(setTimeout(f,ms-off))}
 $('lens').addEventListener('load',()=>{const d=$('lens').contentDocument,st=d.createElement('style')
   st.textContent='.pad,.note{display:none!important}html,body{margin:0!important;background:#000!important;height:100%;overflow:hidden}body>div{min-height:0!important;height:100%!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#000!important}.lens-wrap{padding:0!important;border:0!important;background:#000!important;border-radius:0!important;box-shadow:none!important;width:100%!important;max-width:none!important}canvas.lens{width:100%!important;height:auto!important;border-radius:0!important}'
   d.head.appendChild(st)})
 // ?auto=N — start by itself N seconds after the page opened (recording on the Mac), the Play button hidden
 const AUTO=new URLSearchParams(location.search).get('auto')
-if(AUTO!==null){$('play').style.display='none';setTimeout(run,(+AUTO||0)*1000)}
+// while waiting — a pure magenta screen: mux2 finds the film's first frame as the first one after it
+if(AUTO!==null){$('play').style.display='none';$('mark').style.display='block';setTimeout(run,(+AUTO||0)*1000)}
 </script>
 </body></html>

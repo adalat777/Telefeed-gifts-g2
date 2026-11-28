@@ -1,7 +1,7 @@
 // Turn a full-screen recording of the film (Safari on the Mac) into the final video with the voice:
 //   swift mux2.swift <screen.mov> <plan.json> <out.mp4> <x> <y> <w> <h>
-// x y w h — the film's rectangle on the recording (pixels). The start is found by itself: the first frame where the
-// logo lights up in the middle of the film (the intro fades in from black).
+// x y w h — the film's rectangle on the recording (pixels). The start is found by itself: the first frame after the
+// magenta waiting screen of film.html (?auto=N).
 import AVFoundation
 import CoreImage
 let a = CommandLine.arguments
@@ -12,22 +12,21 @@ let sem = DispatchSemaphore(value: 0)
 Task {
   let vt = try! await src.loadTracks(withMediaType: .video).first!
   let total = try! await src.load(.duration)
-  // 1) where does the film start? scan every 1/20 s the centre of the film for the logo
+  // 1) where does the film start?
   let gen = AVAssetImageGenerator(asset: src); gen.requestedTimeToleranceBefore = .zero; gen.requestedTimeToleranceAfter = .zero
-  var start = 0.0
-  var t = 0.5
+  // 28.11: while the film waits to start, the page is pure magenta — the film starts on the first frame after it
+  var start = 0.0, seen = false
+  var t = 0.3
   while t < CMTimeGetSeconds(total) - 5 {
-    if let cg = try? gen.copyCGImage(at: CMTime(seconds: t, preferredTimescale: 600), actualTime: nil) {
-      let cx = Int(crop.midX), cy = Int(crop.minY + crop.height * 0.36)   // the logo sits above the middle
-      if let part = cg.cropping(to: CGRect(x: cx - 60, y: cy - 60, width: 120, height: 120)),
-         let d = part.dataProvider?.data, let p = CFDataGetBytePtr(d) {
-        // the intro's TELEGIFT/logo is blue-violet: blue clearly above red — a white window (Claude, Finder) is not it
-        var r = 0, b = 0, cnt = 0; let n = CFDataGetLength(d)
-        var i = 0; while i + 3 < n { b += Int(p[i]); r += Int(p[i + 2]); cnt += 1; i += 16 }
-        if cnt > 0 && b / cnt > 40 && b / cnt - r / cnt > 25 { start = max(0, t - 0.35); break }
-      }
+    if let cg = try? gen.copyCGImage(at: CMTime(seconds: t, preferredTimescale: 600), actualTime: nil),
+       let part = cg.cropping(to: CGRect(x: Int(crop.midX) - 20, y: Int(crop.midY) - 20, width: 40, height: 40)),
+       let d = part.dataProvider?.data, let p = CFDataGetBytePtr(d) {
+      let n = CFDataGetLength(d); var r = 0, g = 0, b = 0, cnt = 0, i = 0
+      while i + 3 < n { b += Int(p[i]); g += Int(p[i + 1]); r += Int(p[i + 2]); cnt += 1; i += 16 }
+      let magenta = cnt > 0 && r / cnt > 200 && b / cnt > 200 && g / cnt < 70
+      if magenta { seen = true } else if seen { start = t; break }
     }
-    t += 0.05
+    t += 1.0 / 30
   }
   if a.count > 8, let s = Double(a[8]) { start = s }       // the start given by hand wins
   print("фильм начинается на", String(format: "%.2f", start), "с записи")

@@ -1,32 +1,45 @@
 #!/usr/bin/env python3
-"""Record the jury film on the Mac (smooth lens) for one voice and put the voice in.
-   ~/TeleFeed/.venv/bin/python ~/TeleFeed/g2/voice/film_mac.py Jacob-UGC-v2
-Needs: the simulator running (./dev.sh — its Vite serves film.html on :5173), the voice lines (lines.json)."""
+"""Record the jury film on the Mac (smooth lens) for one voice and put the voice in — one command:
+   ~/TeleFeed/.venv/bin/python ~/TeleFeed/g2/voice/film_mac.py Jacob-UGC-v3 [~/Desktop/TeleGift-film.mp4]
+Needs: the simulator running (./dev.sh — its Vite serves film.html on :5173), the voice lines (lines.json, 13 lines).
+28.11: the mouse is moved out of the picture first; the film waits on a magenta screen, mux2 starts right after it;
+the crop leaves out the screen's right edge (a stray macOS overlay there); the recording has a few seconds to spare."""
 import json, os, subprocess, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__))
 name = sys.argv[1]
+out = os.path.expanduser(sys.argv[2] if len(sys.argv) > 2 else "~/Desktop/TeleGift-film.mp4")
 d = os.path.expanduser(f"~/Desktop/telegift-voice/{name}")
 lines = json.load(open(os.path.join(d, "lines.json")))
 secs = [x["sec"] for x in lines]
 # the same timeline as film.html (PAD, MIN, EXTRA) — each line starts 0.2 s into its scene
-PAD, MIN, EXTRA = 700, [3200, 0, 0, 0, 0, 0, 0, 6500, 0, 4800, 4200], [0, 1200, 600, 0, 600, 600, 0, 0, 600, 0, 0]
+PAD = 700
+MIN = [3200, 0, 0, 0, 0, 0, 0, 6500, 0, 4800, 7600, 7400, 5600]
+EXTRA = [0, 1200, 600, 0, 600, 600, 0, 0, 600, 0, 600, 600, 0]
+assert len(secs) == len(MIN), f"нужно {len(MIN)} фраз, в lines.json — {len(secs)}"
 start, acc = [], 0
 for i, s in enumerate(secs):
     start.append(acc); acc += max(MIN[i], s * 1000 + PAD + EXTRA[i])
 ms = acc + 300
 plan = {"ms": ms, "lines": [{"file": x["file"], "start_ms": start[i] + 200} for i, x in enumerate(lines)]}
-json.dump(plan, open(os.path.join(d, "plan2.json"), "w"))
+plan_path = os.path.join(d, "plan3.json")
+json.dump(plan, open(plan_path, "w"))
 WAIT = 12                                    # the lens loads its deals before the film starts
 url = f"http://localhost:5173/film.html?auto={WAIT}&plan=" + ",".join(str(s) for s in secs)
 mov = time.strftime(f"/tmp/tf_film_{name}_%H%M%S.mov")
+# the mouse into the bottom-right corner — below the film's rectangle
+subprocess.run(["swift", "-e", "import CoreGraphics; CGWarpMouseCursorPosition(CGPoint(x: 1439, y: 899))"],
+               capture_output=True)
 subprocess.run(["osascript", "-e", 'tell application "Safari" to activate',
                 "-e", f'tell application "Safari" to make new document with properties {{URL:"{url}"}}',
                 "-e", 'delay 1', "-e", 'tell application "Safari" to set bounds of front window to {0, 25, 1440, 900}'])
-rec = subprocess.Popen(["screencapture", "-v", "-V" + str(int(WAIT + ms / 1000 + 6)), mov])
+length = int(WAIT + ms / 1000 + 14)
+rec = subprocess.Popen(["screencapture", "-v", "-V" + str(length), mov])
 time.sleep(WAIT - 2)                      # just before the film starts — Safari to the front again
 subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'])
-print("пишу", mov, "—", round(WAIT + ms / 1000 + 6), "с, не трогайте Мак")
+print("пишу", mov, "—", length, "с, не трогайте Мак", flush=True)
 rec.wait()
 subprocess.run(["osascript", "-e", 'tell application "Safari" to close front document'])
-# where the film is on the recording: Safari's page below its toolbar, the film letterboxed 16:9 in it
-sh = "/tmp/tf_film_probe.png"
-print(json.dumps({"mov": mov, "plan": os.path.join(d, "plan2.json")}))
+# the film on the recording: Safari's page below its toolbar, 16:9; a little trimmed on every side
+CROP = ["36", "187", "2808", "1580"]
+subprocess.run(["swift", os.path.join(HERE, "mux2.swift"), mov, plan_path, out, *CROP], check=True)
+print(json.dumps({"mov": mov, "plan": plan_path, "out": out}))
