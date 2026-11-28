@@ -29,6 +29,7 @@ Task {
     }
     t += 0.05
   }
+  if a.count > 8, let s = Double(a[8]) { start = s }       // the start given by hand wins
   print("фильм начинается на", String(format: "%.2f", start), "с записи")
   let ms = (plan["ms"] as! NSNumber).doubleValue / 1000
   let comp = AVMutableComposition()
