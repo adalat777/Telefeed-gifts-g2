@@ -243,6 +243,9 @@
   #beachV{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;filter:brightness(.6) saturate(1.15) contrast(1.05)}
   #bgBeach .dusk{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,40,.62) 0%,rgba(30,20,60,.35) 38%,rgba(0,0,0,0) 60%,rgba(0,0,0,.25) 100%)}
   #tfApp{z-index:20}
+  #tfCover{position:absolute;left:0;right:0;top:108px;bottom:0;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity .45s ease}
+  #tfCover.on{display:flex}#tfCover.fade{opacity:0}
+  #tfCover img{width:46%;margin-top:-18%}#tfCover b{margin-top:16px;font:800 26px -apple-system,system-ui;letter-spacing:.22em;color:#1c1a3a}#tfCover i{font-style:normal;margin-top:6px;font:600 12px -apple-system,system-ui;letter-spacing:.42em;color:#8a8aa6}
   #tfWarm{position:absolute;left:-2000px;top:0;width:382px;height:701px;border:0;opacity:0}
   #play{position:fixed;right:16px;bottom:16px;z-index:9;font:600 16px system-ui;padding:10px 18px;border-radius:999px;border:0;background:#4338ca;color:#fff;cursor:pointer}
 </style></head>
@@ -274,7 +277,7 @@
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
       <div class="home"></div><div class="toast" id="toast">Saved</div></div>
     <div id="finger"></div>
-    <div id="tfApp"><div class="mbar"><span>✕ Close</span><b>TeleFeed</b><span>⋯</span></div><iframe id="tfFrame" src="about:blank"></iframe></div>
+    <div id="tfApp"><div class="mbar"><span>✕ Close</span><b>TeleFeed</b><span>⋯</span></div><iframe id="tfFrame" src="about:blank"></iframe><div id="tfCover"><img src="/film/logo.svg" alt=""><b>TELEGIFT</b><i>ALL IN ONE PLACE</i></div></div>
     </div></div>
   <div class="scene" id="intro"><img src="/film/logo-dark.svg" alt=""><h1>TELEGIFT</h1><p>Glance · for Even G2</p></div>
   <div class="scene" id="end"><img src="/film/logo-dark.svg" alt=""><h2>TeleGift Glance</h2><p>The world of Telegram gifts — easy and clear</p><p class="gh">github.com/adalat777/Telefeed-gifts-g2 · @telefeedgifts_ai_bot</p><p class="na">Data, not financial advice</p></div>
@@ -377,7 +380,7 @@ function scene(...ids){for(const s of document.querySelectorAll('.scene'))s.clas
 const PAD=700
 // 13 scenes: 0 intro · 1 live · 2 swipe · 3–5 tap ×3 · 6 2× tap · 7 street · 8 hold · 9 TeleFeed · 10 inline · 11 /settings · 12 end
 const LINE=(new URLSearchParams(location.search).get('plan')||'1.4,6,5.9,4.5,2.6,5.3,2.1,6.2,3.5,3.9,4.5,5,3.4').split(',').map(Number)
-const MIN=[3200,0,0,0,0,0,0,6500,0,19000,9600,8800,5600]  // a scene never shorter than this (ms)
+const MIN=[3200,0,4800,0,0,0,0,6500,0,19000,9600,8800,5600]  // a scene never shorter than this (ms)
 const EXTRA=[0,1200,600,0,600,600,0,0,600,0,600,600,0]   // a little more time to look (ms)
 const START=[];let acc=0
 LINE.forEach((sec,i)=>{START.push(acc);acc+=Math.max(MIN[i]||0,sec*1000+PAD+(EXTRA[i]||0))})
@@ -391,7 +394,9 @@ const at=(i,dt,f)=>T.push([START[i]+dt,f])
 at(0,0,()=>{scene('intro');document.body.className='';$('lensBox').classList.remove('on');$('arrow').classList.remove('on');})
 at(1,0,()=>{scene('bgSplit','splitL');$('lensBox').classList.add('on');setTimeout(()=>$('arrow').classList.add('on'),800);cap('LIVE','The best deals in Telegram gifts — in your glasses')})
 at(1,400,()=>key('Enter'))
-at(2,500,()=>{key('ArrowUp');cap('SWIPE ↑','Next gift: the price, and how much cheaper than usual')})
+at(2,400,()=>{key('ArrowUp');cap('SWIPE ↑','Next gift: the price, and how much cheaper than usual')})
+at(2,1700,()=>key('ArrowUp'))
+at(2,3000,()=>key('ArrowUp'))
 at(3,1500,()=>{lock=true;key('Enter');cap('TAP','How rare it is · how many exist')})
 at(4,400,()=>{key('Enter');cap('TAP','What these gifts sold for')})
 at(5,400,()=>{key('Enter');cap('TAP','Who sells the same gift right now')})
@@ -428,7 +433,8 @@ addEventListener('message',(ev)=>{const m=ev.data||{},d=m.tgDeal
   if(d&&!lock&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}
   const f=m.tgFrame   // 5 · the lens painted frame f (0..1) of this gift — the colour card shows the same frame
   if(f&&cardAnim&&f.id===cardAnimId){cardAnim.goToAndStop(f.f*(cardAnim.totalFrames-1),true);clearTimeout(cardFree);cardFree=setTimeout(()=>cardAnim&&cardAnim.play(),400)}
-  if(m.tfReady&&!tfReadyAt)tfReadyAt=performance.now()})
+  if(m.tfSplashGone&&!tfReadyAt)$('tfCover').classList.add('on')
+  if(m.tfReady&&!tfReadyAt){tfReadyAt=performance.now();const c=$('tfCover');c.classList.add('fade');setTimeout(()=>c.classList.remove('on','fade'),500)}})
 let timers=[]
 async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none'
   try{const r=await fetch(API+'/signals?limit=60&minutes=60');deals=(await r.json()).items||[]}catch{}

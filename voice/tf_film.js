@@ -51,10 +51,14 @@
 
   // the gift window stays invisible until everything in it is drawn — then it appears at once
   const st = document.createElement('style')
-  // the film: no feed behind — after the splash the screen stays plain until the gift window is ready (owner 28.11)
-  st.textContent = 'html:not(.film-ready) body>*:not(.dt-overlay):not(#splash):not(script):not(style){visibility:hidden!important}html:not(.film-ready) .dt-overlay{opacity:0!important}.dt-overlay{transition:opacity .45s ease}' +
+  // the film: no feed behind, ever (28.11: it flashed for a frame while the window faded in); after the splash the film page
+  // holds the splash's last picture over the phone until the gift window is ready
+  st.textContent = 'body>*:not(.dt-overlay):not(#splash):not(script):not(style){visibility:hidden!important}html:not(.film-ready) .dt-overlay{opacity:0!important}.dt-overlay{transition:opacity .45s ease}' +
     '*::-webkit-scrollbar{display:none}*{scrollbar-width:none}#intro,#introShow,.paywall,#notice{display:none!important}'
   document.documentElement.appendChild(st)
+  // tell the film page when our splash is gone — it then keeps the same picture on screen until the window is ready
+  new MutationObserver(() => { if (!document.getElementById('splash') && !window.__splashGone) { window.__splashGone = 1; parent.postMessage({ tfSplashGone: true }, '*') } })
+    .observe(document.documentElement, { subtree: true, childList: true })
   const BUSY = /Looking for|Still checking|Loading|Смотрю|Ещё смотрю|Загружаю|…\s*$/
   let seenAt = 0, calm = 0
   const tick = setInterval(() => {
