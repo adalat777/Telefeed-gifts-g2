@@ -243,9 +243,8 @@
   #beachV{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;filter:brightness(.6) saturate(1.15) contrast(1.05)}
   #bgBeach .dusk{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,40,.62) 0%,rgba(30,20,60,.35) 38%,rgba(0,0,0,0) 60%,rgba(0,0,0,.25) 100%)}
   #tfApp{z-index:20}
-  #tfCover{position:absolute;left:0;right:0;top:108px;bottom:0;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:opacity .45s ease}
-  #tfCover.on{display:flex}#tfCover.fade{opacity:0}
-  #tfCover img{width:46%;margin-top:-18%}#tfCover b{margin-top:16px;font:800 26px -apple-system,system-ui;letter-spacing:.22em;color:#1c1a3a}#tfCover i{font-style:normal;margin-top:6px;font:600 12px -apple-system,system-ui;letter-spacing:.42em;color:#8a8aa6}
+  #tfSplash{position:absolute;left:0;top:108px;width:382px;height:701px;border:0;transform-origin:0 0;transform:scale(1.1257);background:#fff;opacity:0;pointer-events:none;transition:opacity .25s ease}
+  #tfSplash.on{opacity:1}
   #tfWarm{position:absolute;left:-2000px;top:0;width:382px;height:701px;border:0;opacity:0}
   #play{position:fixed;right:16px;bottom:16px;z-index:9;font:600 16px system-ui;padding:10px 18px;border-radius:999px;border:0;background:#4338ca;color:#fff;cursor:pointer}
 </style></head>
@@ -277,7 +276,7 @@
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
       <div class="home"></div><div class="toast" id="toast">Saved</div></div>
     <div id="finger"></div>
-    <div id="tfApp"><div class="mbar"><span>✕ Close</span><b>TeleFeed</b><span>⋯</span></div><iframe id="tfFrame" src="about:blank"></iframe><div id="tfCover"><img src="/film/logo.svg" alt=""><b>TELEGIFT</b><i>ALL IN ONE PLACE</i></div></div>
+    <div id="tfApp"><div class="mbar"><span>✕ Close</span><b>TeleFeed</b><span>⋯</span></div><iframe id="tfFrame" src="about:blank"></iframe><iframe id="tfSplash" src="about:blank"></iframe></div>
     </div></div>
   <div class="scene" id="intro"><img src="/film/logo-dark.svg" alt=""><h1>TELEGIFT</h1><p>Glance · for Even G2</p></div>
   <div class="scene" id="end"><img src="/film/logo-dark.svg" alt=""><h2>TeleGift Glance</h2><p>The world of Telegram gifts — easy and clear</p><p class="gh">github.com/adalat777/Telefeed-gifts-g2 · @telefeedgifts_ai_bot</p><p class="na">Data, not financial advice</p></div>
@@ -404,11 +403,11 @@ at(6,300,()=>{lock=false;key('d');cap('2× TAP','Back to the feed')})
 at(7,0,()=>{scene('bgBeach');document.body.className='pov';cap('','On the beach — a great deal floats up in front of your eyes')})
 at(7,3000,()=>{key('ArrowUp')})
 // 10 · TeleFeed is opened in advance, out of sight, on the gift that is on the lens — when the phone opens it, all is ready
-at(7,4200,()=>{lock=true;card();const d=deals[di];if(d)$('tfWarm').src=TF+'/?gift='+encodeURIComponent(d.id)})
+at(7,4200,()=>{lock=true;card();const d=deals[di];tfReadyAt=0;if(d)$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d.id)})   // 17 · the gift window gets ready while we are on the beach
 at(8,0,()=>{lock=true;scene('bgPhone','phoneS');document.body.className='phone';chat('TeleGift','bot');pane('paneBot');cap('HOLD','It is waiting for you in Telegram');setTimeout(()=>$('botMsg').classList.add('on'),700)})
-at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps');$('tfWarm').src='about:blank'})
+at(9,0,()=>{cap('','Open TeleFeed inside Telegram — buy in a couple of taps')})
 at(9,600,()=>{const b=$('b2');if(b)finger(b)})
-at(9,1400,()=>{const d=deals[di];tfReadyAt=0;$('tfFrame').src=TF+'/?gift='+encodeURIComponent(d?d.id:'');$('tfApp').classList.add('on');$('lensBox').classList.remove('on')})
+at(9,1400,()=>{const d=deals[di];const sp=$('tfSplash');sp.src=TF+'/?gift='+encodeURIComponent(d?d.id:'');sp.classList.add('on');$('tfApp').classList.add('on');$('lensBox').classList.remove('on')})   // 17 · the real splash, fresh
 at(9,START9_SCROLL,()=>{scrollTF(START9_SCROLL)})
 // 10 · a deal shared to a friend: my message «via @bot» with «Open in TeleFeed» (link with MY referral) → tap → TeleFeed on the gift
 at(10,0,()=>{cap('SHARE','Send a deal to a friend — with your referral link');$('tfApp').classList.remove('on');chat('Alex','online','linear-gradient(135deg,#f9a03f,#e3506b)');pane('paneAlex')})
@@ -432,9 +431,12 @@ let lock=false   // 28.11 owner: the gift on the card/phone must be the one on t
 addEventListener('message',(ev)=>{const m=ev.data||{},d=m.tgDeal
   if(d&&!lock&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}
   const f=m.tgFrame   // 5 · the lens painted frame f (0..1) of this gift — the colour card shows the same frame
-  if(f&&cardAnim&&f.id===cardAnimId){cardAnim.goToAndStop(f.f*(cardAnim.totalFrames-1),true);clearTimeout(cardFree);cardFree=setTimeout(()=>cardAnim&&cardAnim.play(),400)}
-  if(m.tfSplashGone&&!tfReadyAt)$('tfCover').classList.add('on')
-  if(m.tfReady&&!tfReadyAt){tfReadyAt=performance.now();const c=$('tfCover');c.classList.add('fade');setTimeout(()=>c.classList.remove('on','fade'),500)}})
+  if(f&&cardAnim&&f.id===cardAnimId){   // owner 28.11 «no motion artifacts, smooth and in step»: the card plays smoothly by itself
+    const n=cardAnim.totalFrames,tgt=f.f*(n-1),cur=cardAnim.currentFrame   // and is only nudged back when it drifts from the lens
+    let dd=Math.abs(tgt-cur);dd=Math.min(dd,n-dd);if(dd>Math.max(3,n*0.06))cardAnim.goToAndPlay(tgt,true)}
+  // 17 · the splash is over → the window that was prepared on the beach is already complete: show it at once
+  if(m.tfSplashGone&&ev.source===$('tfSplash').contentWindow){const sp=$('tfSplash');sp.classList.remove('on');setTimeout(()=>{sp.src='about:blank'},400)}
+  if(m.tfReady&&ev.source===$('tfFrame').contentWindow&&!tfReadyAt)tfReadyAt=performance.now()})
 let timers=[]
 async function run(){timers.forEach(clearTimeout);timers=[];$('play').style.display='none'
   try{const r=await fetch(API+'/signals?limit=60&minutes=60');deals=(await r.json()).items||[]}catch{}
