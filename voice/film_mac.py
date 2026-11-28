@@ -26,16 +26,17 @@ json.dump(plan, open(plan_path, "w"))
 WAIT = 12                                    # the lens loads its deals before the film starts
 url = f"http://localhost:5173/film.html?auto={WAIT}&plan=" + ",".join(str(s) for s in secs)
 mov = time.strftime(f"/tmp/tf_film_{name}_%H%M%S.mov")
-# the mouse into the bottom-right corner — below the film's rectangle
-subprocess.run(["swift", "-e", "import CoreGraphics; CGWarpMouseCursorPosition(CGPoint(x: 1439, y: 899))"],
+# the mouse to the left edge, outside the film's rectangle (a corner would pop up the Dock)
+subprocess.run(["swift", "-e", "import CoreGraphics; CGWarpMouseCursorPosition(CGPoint(x: 4, y: 480))"],
                capture_output=True)
 subprocess.run(["osascript", "-e", 'tell application "Safari" to activate',
                 "-e", f'tell application "Safari" to make new document with properties {{URL:"{url}"}}',
                 "-e", 'delay 1', "-e", 'tell application "Safari" to set bounds of front window to {0, 25, 1440, 900}'])
 length = int(WAIT + ms / 1000 + 14)
 rec = subprocess.Popen(["screencapture", "-v", "-V" + str(length), mov])
-time.sleep(WAIT - 2)                      # just before the film starts — Safari to the front again
-subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'])
+for _ in range(3):                        # before the film starts — keep Safari in front
+    time.sleep((WAIT - 2) / 3)
+    subprocess.run(["osascript", "-e", 'tell application "Safari" to activate'])
 print("пишу", mov, "—", length, "с, не трогайте Мак", flush=True)
 rec.wait()
 subprocess.run(["osascript", "-e", 'tell application "Safari" to close front document'])

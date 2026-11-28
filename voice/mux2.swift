@@ -17,14 +17,14 @@ Task {
   // 28.11: while the film waits to start, the page is pure magenta — the film starts on the first frame after it
   var start = 0.0, seen = false
   var t = 0.3
-  while t < CMTimeGetSeconds(total) - 5 {
+  while t < min(CMTimeGetSeconds(total) - 5, 40) {
     if let cg = try? gen.copyCGImage(at: CMTime(seconds: t, preferredTimescale: 600), actualTime: nil),
        let part = cg.cropping(to: CGRect(x: Int(crop.midX) - 20, y: Int(crop.midY) - 20, width: 40, height: 40)),
        let d = part.dataProvider?.data, let p = CFDataGetBytePtr(d) {
       let n = CFDataGetLength(d); var r = 0, g = 0, b = 0, cnt = 0, i = 0
       while i + 3 < n { b += Int(p[i]); g += Int(p[i + 1]); r += Int(p[i + 2]); cnt += 1; i += 16 }
       let magenta = cnt > 0 && r / cnt > 200 && b / cnt > 200 && g / cnt < 70
-      if magenta { seen = true } else if seen { start = t; break }
+      if magenta { seen = true; start = 0 } else if seen && start == 0 { start = t }   // the LAST exit from magenta wins
     }
     t += 1.0 / 30
   }
