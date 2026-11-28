@@ -28,8 +28,9 @@
     [/ВСЁ В ОДНОМ МЕСТЕ/g, 'ALL IN ONE PLACE'], [/[Бб]локчейн TON/g, 'TON blockchain'], [/ · ?$/g, ''],
   ]
   const num = (s) => s.replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)[   ](\d{3})(?!\d)/g, '$1,$2').replace(/(\d)[   ](\d{3})(?!\d)/g, '$1,$2')
+  const RU = /\?ru/.test((document.currentScript || {}).src || '')
   function tr(s) {
-    if (!s || !/[А-Яа-яЁё]|\d[,   ]\d/.test(s)) return s
+    if (RU || !s || !/[А-Яа-яЁё]|\d[,   ]\d/.test(s)) return s
     for (const [a, b] of DICT) s = s.replace(a, b)
     return num(s)
   }
@@ -50,7 +51,8 @@
 
   // the gift window stays invisible until everything in it is drawn — then it appears at once
   const st = document.createElement('style')
-  st.textContent = 'html:not(.film-ready) .dt-overlay{opacity:0!important}.dt-overlay{transition:opacity .45s ease}' +
+  // the film: no feed behind — after the splash the screen stays plain until the gift window is ready (owner 28.11)
+  st.textContent = 'html:not(.film-ready) body>*:not(.dt-overlay):not(#splash):not(script):not(style){visibility:hidden!important}html:not(.film-ready) .dt-overlay{opacity:0!important}.dt-overlay{transition:opacity .45s ease}' +
     '*::-webkit-scrollbar{display:none}*{scrollbar-width:none}#intro,#introShow,.paywall,#notice{display:none!important}'
   document.documentElement.appendChild(st)
   const BUSY = /Looking for|Still checking|Loading|Смотрю|Ещё смотрю|Загружаю|…\s*$/

@@ -6,7 +6,8 @@ Needs: the simulator running (./dev.sh — its Vite serves film.html on :5173), 
 the crop leaves out the screen's right edge (a stray macOS overlay there); the recording has a few seconds to spare."""
 import json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
-args = [a for a in sys.argv[1:] if a != "--draft"]
+args = [a for a in sys.argv[1:] if a not in ("--draft", "--ru")]
+RU = "--ru" in sys.argv                      # 28.11 owner: a second film in Russian (captions, TeleFeed in Russian)
 DRAFT = "--draft" in sys.argv                # 28.11 owner: quick previews first — 960×540, no voice; full HD + voice at the end
 name = args[0]
 out = os.path.expanduser(args[1] if len(args) > 1 else "~/Desktop/TeleGift-film.mp4")
@@ -32,12 +33,13 @@ json.dump(plan, open(plan_path, "w"))
 WAIT = 16                                    # the lens loads its deals before the film starts
 # 28.11: TeleFeed through the film proxy (English text, the gift window shows up complete, scrolls) — tfproxy.py on :8082
 import urllib.request
+PX = 8083 if RU else 8082
 try:
-    urllib.request.urlopen("http://127.0.0.1:8082/__film.js", timeout=3)
+    urllib.request.urlopen(f"http://127.0.0.1:{PX}/__film.js", timeout=3)
 except Exception:
-    subprocess.Popen([sys.executable, os.path.join(HERE, "tfproxy.py")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen([sys.executable, os.path.join(HERE, "tfproxy.py")] + (["--ru"] if RU else []), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1.5)
-url = f"http://localhost:5173/film.html?tf=http://localhost:8082&auto={WAIT}&plan=" + ",".join(str(s) for s in secs)
+url = f"http://localhost:5173/film.html?tf=http://localhost:{PX}" + ("&lang=ru" if RU else "") + f"&auto={WAIT}&plan=" + ",".join(str(s) for s in secs)
 mov = time.strftime(f"/tmp/tf_film_{name}_%H%M%S.mov")
 # the mouse to the left edge, outside the film's rectangle (a corner would pop up the Dock)
 subprocess.run(["swift", "-e", "import CoreGraphics; CGWarpMouseCursorPosition(CGPoint(x: 4, y: 480))"],

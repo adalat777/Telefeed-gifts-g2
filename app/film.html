@@ -239,6 +239,9 @@
   #tfApp .mbar span{color:#A5B4FC}
   #tfApp{transform:translateY(100%);opacity:1;transition:transform .5s cubic-bezier(.2,.85,.25,1)}
   #tfApp.on{transform:none}
+  /* 17 · a real beach in the evening (stock clip, Mixkit 44496, free licence; not in git): graded to dusk so the green reads */
+  #beachV{position:absolute;inset:-2%;width:104%;height:104%;object-fit:cover;filter:brightness(.6) saturate(1.15) contrast(1.05)}
+  #bgBeach .dusk{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,40,.62) 0%,rgba(30,20,60,.35) 38%,rgba(0,0,0,0) 60%,rgba(0,0,0,.25) 100%)}
   #tfApp{z-index:20}
   #tfWarm{position:absolute;left:-2000px;top:0;width:382px;height:701px;border:0;opacity:0}
   #play{position:fixed;right:16px;bottom:16px;z-index:9;font:600 16px system-ui;padding:10px 18px;border-radius:999px;border:0;background:#4338ca;color:#fff;cursor:pointer}
@@ -247,9 +250,7 @@
 <div id="stage">
   <div class="scene" id="bgSplit"></div>
   <div class="scene" id="bgCity"><div class="street" id="street"></div><div class="rim"></div></div>
-  <div class="scene" id="bgBeach"><div class="breath"><div class="sky"></div><div class="sun"></div><div class="sea" id="sea"></div><div class="foam"></div><div class="sand"></div><div class="grain"></div>
-    <svg class="palm" viewBox="0 0 620 460"><g fill="#0b0f1c"><path d="M620 0 C520 40 470 120 430 230 C470 140 540 80 620 70Z"/><path d="M600 40 C480 60 360 90 250 170 C370 120 470 100 590 110Z"/><path d="M590 60 C470 120 380 220 320 340 C400 230 480 160 600 130Z"/><path d="M610 50 C560 150 540 260 545 400 C570 280 590 190 620 140Z"/><path d="M600 30 C450 10 330 30 200 80 C340 60 460 60 590 80Z"/></g></svg>
-    <div class="towel"></div><div class="vig"></div></div></div>
+  <div class="scene" id="bgBeach"><div class="breath"><video id="beachV" src="/film/beach.mp4" muted loop playsinline autoplay preload="auto"></video><div class="dusk"></div><div class="vig"></div></div></div>
   <div class="scene" id="bgPhone"></div>
   <div class="scene" id="splitL">
     <div id="card"><div class="media"><img id="cardImg" alt=""><div class="lot" id="cardLot"></div>
@@ -358,7 +359,18 @@ function chat(name,sub,ava){$('tgName').textContent=name;$('tgSub').textContent=
   if(ava){a.style.background=ava;a.textContent=name[0]}else{a.style.background='';a.textContent=''}}
 function pane(id){for(const x of ['paneBot','paneAlex','paneSet'])$(x).classList.toggle('on',x===id)}
 function key(k){const w=$('lens').contentWindow;w.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}))}
-function cap(g,t){const c=$('cap');c.classList.remove('on');setTimeout(()=>{c.innerHTML=(g?`<span class="g">${g}</span>`:'')+t;c.classList.add('on')},250)}
+const RU=new URLSearchParams(location.search).get('lang')==='ru'
+const RU_T={'The best deals in Telegram gifts — in your glasses':'Лучшие сделки с подарками Telegram — прямо в очках',
+  'Next gift: the price, and how much cheaper than usual':'Следующий подарок: цена и насколько дешевле обычного',
+  'How rare it is · how many exist':'Насколько редкий · сколько таких существует','What these gifts sold for':'За сколько такие продавались',
+  'Who sells the same gift right now':'Кто продаёт такой же прямо сейчас','Back to the feed':'Назад в ленту',
+  'On the beach — a great deal floats up in front of your eyes':'Отдыхаете на пляже — выгодная сделка всплывает перед глазами',
+  'It is waiting for you in Telegram':'Она уже ждёт вас в Telegram','Open TeleFeed inside Telegram — buy in a couple of taps':'Открываете TeleFeed прямо в Telegram — покупка в пару касаний',
+  'Right on the gift you picked on your glasses':'Сразу на подарке, который выбрали в очках',
+  'Send a deal to a friend — with your referral link':'Отправьте сделку другу — с вашей реферальной ссылкой','You choose what reaches your glasses':'Вы сами выбираете, что показывать в очках',
+  'SWIPE ↑':'СВАЙП ↑','TAP':'КАСАНИЕ','2× TAP':'2× КАСАНИЕ','HOLD':'УДЕРЖАНИЕ','SHARE':'ПОДЕЛИТЬСЯ','LIVE':'В ЭФИРЕ'}
+const L=(t)=>RU&&RU_T[t]||t
+function cap(g,t){g=L(g);t=L(t);const c=$('cap');c.classList.remove('on');setTimeout(()=>{c.innerHTML=(g?`<span class="g">${g}</span>`:'')+t;c.classList.add('on')},250)}
 function capOff(){$('cap').classList.remove('on')}
 function scene(...ids){for(const s of document.querySelectorAll('.scene'))s.classList.toggle('on',ids.includes(s.id))}
 // the timeline follows the voice: ?plan=<seconds of each of the 11 lines> — each scene lasts as long as its line + a breath
@@ -405,6 +417,12 @@ at(11,4000,()=>pick('km10',()=>{ST.min=10}))
 at(11,5700,()=>pick('kq1',()=>{ST.quiet=[23,8]}))
 at(12,0,()=>{scene('end');document.body.className='';$('lensBox').classList.remove('on');pane('');capOff()})
 setInterval(()=>{if(lock)return;const w=$('lens').contentWindow,d=w&&w.__deal;if(d&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}},300)
+if(RU){document.documentElement.lang='ru'
+  $('lensBox').querySelector('.tag').textContent='что показывают ваши Even G2'
+  $('intro').querySelector('p').textContent='Glance · для Even G2'
+  const e=$('end').querySelectorAll('p');e[0].textContent='Мир подарков Telegram — легко и понятно';e[2].textContent='Данные, а не финансовый совет'
+  $('refInfo').innerHTML='<div class="k">ваша реферальная ссылка</div><h3>Делитесь сделками —<br>растите вместе</h3><div class="row"><i>🎁</i><div>Другу: 3 дня бесплатно<small>сразу открывает подарок в TeleFeed</small></div></div><div class="row"><i>＋7</i><div>Вам: +7 дней<small>за каждого друга, который оформит подписку</small></div></div>'
+  $('tgSub')&&0}
 let lock=false   // 28.11 owner: the gift on the card/phone must be the one on the lens — no swaps while we look at it
 addEventListener('message',(ev)=>{const m=ev.data||{},d=m.tgDeal
   if(d&&!lock&&(!deals[di]||deals[di].id!==d.id)){deals=[d];di=0;card()}

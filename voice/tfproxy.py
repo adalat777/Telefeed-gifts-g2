@@ -7,8 +7,10 @@ import http.client, os, sys, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8082
-UP = urllib.parse.urlparse(sys.argv[2] if len(sys.argv) > 2 else "http://127.0.0.1:8081")
+RU = "--ru" in sys.argv                        # the Russian film: TeleFeed as it is (Russian), only the helpers
+ARGS = [a for a in sys.argv[1:] if a != "--ru"]
+PORT = int(ARGS[0]) if ARGS else (8083 if RU else 8082)
+UP = urllib.parse.urlparse(ARGS[1] if len(ARGS) > 1 else "http://127.0.0.1:8081")
 EN = [("ВСЁ В ОДНОМ МЕСТЕ", "ALL IN ONE PLACE"), ('"ВСЁ В ОДНОМ", "МЕСТЕ"', '"ALL IN ONE", "PLACE"'),
       ('"ВСЁ", "В ОДНОМ МЕСТЕ"', '"ALL", "IN ONE PLACE"'), ('"ВСЁ В", "ОДНОМ", "МЕСТЕ"', '"ALL IN", "ONE", "PLACE"'),
       ('"ВСЁ", "В ОДНОМ", "МЕСТЕ"', '"ALL", "IN ONE", "PLACE"'), ('"ВСЁ В", "ОДНОМ МЕСТЕ"', '"ALL IN", "ONE PLACE"')]
@@ -57,10 +59,10 @@ class H(BaseHTTPRequestHandler):
         data = r.read()
         if "text/html" in ct or "javascript" in ct:
             t = data.decode("utf-8", "replace")
-            for a, b in EN:
+            for a, b in ([] if RU else EN):
                 t = t.replace(a, b)
             if "text/html" in ct and "<head>" in t:
-                t = t.replace("<head>", '<head><script src="/__film.js"></script>', 1)
+                t = t.replace("<head>", '<head><script src="/__film.js' + ('?ru' if RU else '') + '"></script>', 1)
             data = t.encode()
         for k, v in r.getheaders():
             if k.lower() not in ("content-length", "connection", "transfer-encoding", "content-encoding"):
