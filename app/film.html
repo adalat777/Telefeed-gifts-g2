@@ -380,7 +380,7 @@ function scene(...ids){for(const s of document.querySelectorAll('.scene'))s.clas
 const PAD=700
 // 13 scenes: 0 intro · 1 live · 2 swipe · 3–5 tap ×3 · 6 2× tap · 7 street · 8 hold · 9 TeleFeed · 10 inline · 11 /settings · 12 end
 const LINE=(new URLSearchParams(location.search).get('plan')||'1.4,6,5.9,4.5,2.6,5.3,2.1,6.2,3.5,3.9,4.5,5,3.4').split(',').map(Number)
-const MIN=[3200,0,4800,0,0,0,0,6500,0,19000,9600,8800,5600]  // a scene never shorter than this (ms)
+const MIN=[3200,0,4800,0,0,0,0,6500,0,19000,9600,8800,1100]  // a scene never shorter than this (ms)
 const EXTRA=[0,1200,600,0,600,600,0,0,600,0,600,600,0]   // a little more time to look (ms)
 const START=[];let acc=0
 LINE.forEach((sec,i)=>{START.push(acc);acc+=Math.max(MIN[i]||0,sec*1000+PAD+(EXTRA[i]||0))})
