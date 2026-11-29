@@ -12,6 +12,14 @@
   window.__filmQuiet = () => { filmQuiet = true; slow.forEach((id) => clearInterval(id)); slow.clear() }
   window.EventSource = class { constructor() { this.readyState = 1 } close() {} addEventListener() {} removeEventListener() {} }
   const DICT = [
+    // 29.11 the live feed page (screenshots for the jury)
+    [/Мои подарки/g, 'My gifts'], [/^Мои$/, 'My gifts'], [/^Сделки$/, 'Deals'], [/^Глобальный$/, 'Global'], [/^Кошел[её]к$/, 'Wallet'], [/Подарки/g, 'Gifts'], [/(Дата|Date)[\s\u00a0]*трейдинг/gi, 'Data trading'], [/трейдинг/gi, 'trading'], [/^Дата $/, 'Data '], [/^т$/, 't'], [/^рейдинг\s*$/, 'rading '], [/Прибыльные сделки/g, 'Profitable deals'],
+    [/Живой поток/g, 'Live feed'], [/Глобальный поиск/g, 'Global search'], [/^История$/g, 'History'], [/Все коллекции/g, 'All collections'],
+    [/Номер, напр\. /g, 'Number, e.g. '], [/^от \$$/g, 'from $'], [/^до \$$/g, 'to $'], [/^от ×/g, 'from ×'], [/Свернуть фильтры/g, 'Hide filters'],
+    [/Фильтры/g, 'Filters'], [/Маркеты: все/g, 'Markets: all'], [/Подключить кошел[её]к/g, 'Connect wallet'], [/переподключение…|подключение…|запуск…/g, 'live'],
+    [/TeleFeed создан при поддержке ИИ — Claude/g, 'TeleFeed is built with AI — Claude'],
+    [/Неофициальное приложение\. Не связано с Telegram\. · История продаж —/g, 'Unofficial app. Not affiliated with Telegram. · Sales history —'],
+    [/^пн,/i, 'Mon,'], [/^вт,/i, 'Tue,'], [/^ср,/i, 'Wed,'], [/^чт,/i, 'Thu,'], [/^пт,/i, 'Fri,'], [/^сб,/i, 'Sat,'], [/^вс,/i, 'Sun,'], [/ нояб\.?$/i, ' Nov'], [/ дек\.?$/i, ' Dec'],
     [/Полная информация о подарке/g, 'Full gift info'],
     [/История продаж: /g, 'Sales history: '],
     [/Найти на всех маркетах/g, 'Find on all marketplaces'],
@@ -32,7 +40,7 @@
     [/Смотрю, кто ещё продаёт такие же…/g, 'Looking for the same gifts on sale…'],
     [/Загружаю историю…/g, 'Loading the history…'], [/Ещё смотрю: /g, 'Still checking: '],
     [/начало/g, 'launch'], [/ончейн/g, 'on-chain'], [/Ончейн/g, 'On-chain'],
-    [/ шт\./g, ' pcs'], [/(\d) дн\./g, '$1d'], [/(\d) ч\b/g, '$1h'], [/(\d) мин\b/g, '$1m'],
+    [/ шт\./g, ' pcs'], [/(\d) дн\./g, '$1d'], [/(\d) ч(?![а-яё])/g, '$1h'], [/(\d) мин(?![а-яё])/g, '$1m'], [/ — от /g, ' — from '], [/ от /g, ' from '],
     [/только за GRAM/gi, 'GRAM only'], [/В избранное/g, 'Favorite'], [/В избранном/g, 'Favorite'],
     [/ВСЁ В ОДНОМ МЕСТЕ/g, 'ALL IN ONE PLACE'], [/[Бб]локчейн TON/g, 'TON blockchain'], [/ · ?$/g, ''],
   ]
@@ -47,6 +55,7 @@
     if (n.nodeType === 3) { const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return }
     if (n.nodeType !== 1) return
     if (n.title) n.title = tr(n.title)
+    for (const e of [n, ...(n.querySelectorAll ? n.querySelectorAll('[placeholder]') : [])]) if (e.placeholder) e.placeholder = tr(e.placeholder)
     const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT)
     for (let x = w.nextNode(); x; x = w.nextNode()) { const t = tr(x.nodeValue); if (t !== x.nodeValue) x.nodeValue = t }
   }
@@ -62,7 +71,8 @@
   const st = document.createElement('style')
   // the film: no feed behind, ever (28.11: it flashed for a frame while the window faded in); after the splash the film page
   // holds the splash's last picture over the phone until the gift window is ready
-  st.textContent = 'body>*:not(.dt-overlay):not(#splash):not(script):not(style){visibility:hidden!important}html:not(.film-ready) .dt-overlay{opacity:0!important}.dt-overlay{transition:opacity .45s ease}' +
+  const GIFT = /[?&]gift=/.test(location.search)   // 29.11: a page without a gift (screenshots of the feed) — nothing to hide
+  st.textContent = (GIFT ? 'body>*:not(.dt-overlay):not(#splash):not(script):not(style){visibility:hidden!important}html:not(.film-ready) .dt-overlay{opacity:0!important}' : '') + '.dt-overlay{transition:opacity .45s ease}' +
     '*::-webkit-scrollbar{display:none}*{scrollbar-width:none}#intro,#introShow,.paywall,#notice{display:none!important}'
   document.documentElement.appendChild(st)
   // tell the film page when our splash is gone — it then keeps the same picture on screen until the window is ready
