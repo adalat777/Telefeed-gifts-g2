@@ -84,7 +84,7 @@ TeleFeed — the listing collectors, the sales database and the profitability es
 
 ## Business model
 
-Free during the hackathon. A TeleFeed subscription paid in Telegram Stars or GRAM (from 49 ⭐ a day, the first day free) opens the full deal feed and the Mini App.
+Free during the hackathon. A TeleFeed subscription paid in Telegram Stars or GRAM (from 49 ⭐ a day, the first 3 days free) opens the full deal feed and the Mini App.
 
 ## What's next
 
