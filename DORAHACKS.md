@@ -78,4 +78,4 @@ Market data is read-only — nothing buys, sells or touches wallets. The bot tok
 Everything in the repository — the G2 app, the backend with pairing and sending, the bot flow. Before Nov 23 existed only TeleFeed: the listing collectors, the sales database and the profitability estimate.
 
 ### Business model
-A TeleFeed subscription in Telegram Stars or GRAM gives the deal feed with no delay; free users see deals a couple of minutes later.
+A TeleFeed subscription paid in Telegram Stars or GRAM (from 49 ⭐ a day, the first day free) opens the full deal feed and the Mini App.

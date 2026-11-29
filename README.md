@@ -126,5 +126,4 @@ read-only signal feed, Telegram pairing and one-tap sending (`backend/server.py`
 
 ## Business
 
-Free on the glasses for the hackathon. Later: a paid TeleFeed subscription (Telegram Stars or GRAM) unlocks the deal feed
-with no delay; free users see deals a couple of minutes later.
+Free on the glasses for the hackathon. A TeleFeed subscription paid in Telegram Stars or GRAM (from 49 ⭐ a day, the first day free) opens the full deal feed and the Mini App.
