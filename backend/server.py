@@ -325,6 +325,83 @@ def on_inline(q):
         pass
 
 
+# 29.11 owner: «tell me when the first people from the hackathon come» — the bot writes the owner about FIRST visits:
+# somebody opened the glasses demo (GitHub Pages asks /signals from *.github.io) or wrote to the bot for the first time.
+# Only counts and the browser language for the demo (no addresses — a salted hash marks "seen before"); for the bot —
+# the name the person shows in Telegram. Up to VISIT_MAX_DAY messages a day, the rest are only counted.
+OWNER_CHAT = os.environ.get("OWNER_TG_ID", "").strip()
+VISITS_FILE = os.path.join(HERE, "visits.json")
+VISIT_MAX_DAY = 30
+_visit_lock = threading.Lock()
+_visits = None
+
+
+def _visits_load():
+    global _visits
+    if _visits is None:
+        try:
+            _visits = json.load(open(VISITS_FILE))
+        except (OSError, ValueError):
+            _visits = {}
+        _visits.setdefault("salt", secrets.token_hex(8))
+        for k in ("demo", "bot", "day"):
+            _visits.setdefault(k, {})
+    return _visits
+
+
+def note_visit(kind, key, text):
+    """First time this visitor (key) of this kind → a message to the owner. Returns True if it was new."""
+    if not key:
+        return False
+    with _visit_lock:
+        v = _visits_load()
+        seen = v[kind]
+        if key in seen:
+            return False
+        seen[key] = int(time.time())
+        day = time.strftime("%Y-%m-%d")
+        d = v["day"].setdefault(day, {"sent": 0, kind: 0})
+        d[kind] = d.get(kind, 0) + 1
+        send = bool(BOT and OWNER_CHAT) and d["sent"] < VISIT_MAX_DAY
+        if send:
+            d["sent"] += 1
+        total, today = len(seen), d[kind]
+        try:
+            with open(VISITS_FILE + ".tmp", "w") as f:
+                json.dump(v, f)
+            os.replace(VISITS_FILE + ".tmp", VISITS_FILE)
+        except OSError:
+            pass
+    if send:
+        msg = f"{text}\nСегодня: {today} · всего: {total}"
+        threading.Thread(target=lambda: tg("sendMessage", {"chat_id": OWNER_CHAT, "text": msg, "disable_web_page_preview": True}, 15),
+                         daemon=True).start()
+    return True
+
+
+def demo_visit(headers, ip):
+    """/signals asked by the glasses demo on GitHub Pages (the jury's browser)."""
+    src = (headers.get("Origin") or "") + " " + (headers.get("Referer") or "")
+    if "github.io" not in src:
+        return False
+    salt = _visits_load()["salt"]
+    key = hashlib.sha256((salt + (ip or "")).encode()).hexdigest()[:16]
+    lang = (headers.get("Accept-Language") or "").split(",")[0][:12] or "?"
+    return note_visit("demo", key, f"👀 Кто-то открыл демо очков (GitHub Pages, похоже — жюри) · язык браузера {lang}")
+
+
+def bot_visit(m):
+    """Somebody wrote to the bot for the first time (not the owner)."""
+    who = m.get("from") or {}
+    chat = str((m.get("chat") or {}).get("id") or "")
+    if not chat or chat == OWNER_CHAT:
+        return False
+    name = " ".join(x for x in (who.get("first_name"), who.get("last_name")) if x) or "без имени"
+    user = f" (@{who['username']})" if who.get("username") else ""
+    text = (m.get("text") or "")[:40]
+    return note_visit("bot", chat, f"🤖 Новый человек написал боту: {name}{user}, язык {who.get('language_code') or '?'} — «{text}»")
+
+
 def bot_loop():
     offset = 0
     kinds = ["message", "callback_query", "inline_query"] + (["pre_checkout_query"] if RELAY else [])
@@ -347,6 +424,10 @@ def bot_loop():
                 text = (m.get("text") or "").strip()
                 if not chat or not text:
                     continue
+                try:
+                    bot_visit(m)                          # 29.11: first visits → a note to the owner
+                except Exception:
+                    pass
                 if text.startswith("/settings"):
                     st = settings_of(chat)
                     tg("sendMessage", {"chat_id": chat, "text": settings_text(st), "reply_markup": settings_keyboard(st)}, 15)
@@ -1146,6 +1227,11 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True, "bot": bool(BOT), "version": VERSION, "started": STARTED})
         if u.path == "/signals":
             q = urllib.parse.parse_qs(u.query)
+            try:
+                ip = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip() or self.client_address[0]
+                demo_visit(self.headers, ip)
+            except Exception:
+                pass
             try:
                 limit = max(1, min(50, int(q.get("limit", ["20"])[0])))
                 minutes = max(1, min(1440, int(q.get("minutes", ["60"])[0])))

@@ -16,3 +16,5 @@ backend/settings.json.tmp
 
 !release/*.ehpk
 app/public/film/beach.mp4
+backend/visits.json
+backend/visits.json.tmp

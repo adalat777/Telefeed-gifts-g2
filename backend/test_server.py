@@ -417,3 +417,44 @@ class AppLinkTest(unittest.TestCase):
         finally:
             server._bot_name, server.MINIAPP_SHORT = saved[0], saved[1]
             server._refs.clear(); server._refs.update(saved[2])
+
+
+class FirstVisitTest(unittest.TestCase):
+    """29.11 owner: the bot tells the owner about the first visits from the hackathon (demo on GitHub Pages, new bot users)."""
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.sent = []
+        server.VISITS_FILE = os.path.join(self.tmp, "visits.json")
+        server._visits = None
+        server.OWNER_CHAT = "42"
+        server.BOT = "x"
+        self._tg, self._thread = server.tg, server.threading.Thread
+        server.tg = lambda method, params=None, timeout=35: self.sent.append(params) or {"ok": True}
+
+        class Now:
+            def __init__(s, target, daemon=None):
+                s.t = target
+            def start(s):
+                s.t()
+        server.threading.Thread = Now
+
+    def tearDown(self):
+        server.tg, server.threading.Thread = self._tg, self._thread
+
+    def test_demo_first_visit_once_per_visitor_only_from_github_pages(self):
+        h = {"Origin": "https://adalat777.github.io", "Accept-Language": "en-US,en;q=0.9"}
+        self.assertTrue(server.demo_visit(h, "1.2.3.4"))
+        self.assertFalse(server.demo_visit(h, "1.2.3.4"))            # the same visitor again — quiet
+        self.assertTrue(server.demo_visit(h, "5.6.7.8"))
+        self.assertFalse(server.demo_visit({"Origin": "http://localhost:5173"}, "9.9.9.9"))   # our film / dev — not counted
+        self.assertEqual(len(self.sent), 2)
+        self.assertIn("демо очков", self.sent[0]["text"])
+        self.assertNotIn("1.2.3.4", json.dumps(self.sent) + open(server.VISITS_FILE).read())  # no addresses kept or sent
+
+    def test_new_bot_user_but_not_the_owner(self):
+        m = {"chat": {"id": 7}, "from": {"first_name": "Ann", "username": "ann", "language_code": "en"}, "text": "/start"}
+        self.assertTrue(server.bot_visit(m))
+        self.assertFalse(server.bot_visit(m))
+        self.assertFalse(server.bot_visit({"chat": {"id": 42}, "from": {}, "text": "hi"}))
+        self.assertEqual(len(self.sent), 1)
+        self.assertIn("@ann", self.sent[0]["text"])
