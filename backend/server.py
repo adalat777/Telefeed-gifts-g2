@@ -465,7 +465,12 @@ def bot_loop():
                     st = change_setting(chat, "cols", cols)
                     tg("sendMessage", {"chat_id": chat, "text": settings_text(st), "reply_markup": settings_keyboard(st)}, 15)
                     continue
-                code = re.sub(r"\D", "", text.replace("/start", ""))
+                # 30.11 owner (ads launch): /terms, /paysupport, /support, /privacy are TeleFeed's (rules for a paid bot)
+                if RELAY and re.match(r"/(terms|paysupport|support|privacy)(@\w+)?\b", text) and relay(u):
+                    continue
+                # 30.11: only digits are a pairing code — «/start ad_202611» (an ad tag) must reach TeleFeed, not pair glasses
+                arg = text[len("/start"):].strip() if text.startswith("/start") else text
+                code = re.sub(r"\D", "", arg) if re.fullmatch(r"[\d\s-]+", arg) else ""
                 if RELAY and text.startswith("/start") and len(code) != 6 and relay(u):
                     continue                              # a plain /start: TeleFeed's welcome with the "Open" button
                 tg("sendMessage", {"chat_id": chat, "text": PAIR_REPLY[claim_code(chat, code)]}, 15)
@@ -1505,8 +1510,19 @@ if __name__ == "__main__":
         threading.Thread(target=self_update_loop, daemon=True).start()
     if BOT:
         try:
-            tg("setMyCommands", {"commands": [{"command": "settings", "description": "What the glasses show"},
-                                              {"command": "collections", "description": "Only these collections"}]}, 15)
+            # 30.11 owner (ads launch): a paid bot shows /terms and /paysupport (Telegram rules for Stars payments)
+            for lang, cmds in ((None, [("start", "Open TeleFeed"), ("terms", "Terms and privacy"), ("paysupport", "Help with a payment"),
+                                       ("settings", "What the glasses show"), ("collections", "Only these collections")]),
+                               ("ru", [("start", "Открыть TeleFeed"), ("terms", "Условия и конфиденциальность"),
+                                       ("paysupport", "Помощь с оплатой"), ("settings", "Что показывают очки"),
+                                       ("collections", "Только эти коллекции")]),
+                               ("uk", [("start", "Відкрити TeleFeed"), ("terms", "Умови та конфіденційність"),
+                                       ("paysupport", "Допомога з оплатою"), ("settings", "Що показують окуляри"),
+                                       ("collections", "Лише ці колекції")])):
+                body = {"commands": [{"command": c, "description": d} for c, d in cmds]}
+                if lang:
+                    body["language_code"] = lang
+                tg("setMyCommands", body, 15)
         except Exception:
             pass
         threading.Thread(target=bot_loop, daemon=True).start()
