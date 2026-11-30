@@ -1205,6 +1205,7 @@ let hotId = ''                                  // a very strong fresh deal that
 let hotUntil = 0
 const HOT_X = 3
 let pairCode = ''
+let pairSession = 0        // a new pairing screen stops the old code loop
 let toastUntil = 0
 let toastText = ''
 let pollAt = Date.now()            // when the deals were fetched — the 'listed Ns ago' timer ticks from here
@@ -1399,27 +1400,36 @@ async function poll() {
   if (mode === 'deals') paint()
 }
 
+// 30.11 (owner): the code lives 10 minutes on the server — the glasses fetch a fresh one by themselves a bit earlier
+// (or right away if the server says «expired»), so the code on the lens always works. The bot answers an old code
+// with «⌛ expired — send the new one».
+const PAIR_REFRESH = 570_000
 async function startPairing() {
   mode = 'pair'; pairCode = ''; paint()
-  try {
-    const r = await fetch(`${API}/pair`, { method: 'POST' })
-    pairCode = (await r.json()).code || ''
-  } catch { pairCode = '' }
-  paint()
-  const code = pairCode
-  if (!code) return                               // no bot on the server: stay view-only
-  const t0 = Date.now()
-  while (mode === 'pair' && code === pairCode && Date.now() - t0 < 600_000) {
-    await new Promise((res) => setTimeout(res, 2000))
+  const session = ++pairSession
+  while (mode === 'pair' && session === pairSession) {
+    let code = ''
     try {
-      const r = await fetch(`${API}/pair/${code}`)
-      const j = await r.json()
-      if (j.paired && j.token) {
-        token = j.token; localStorage.setItem(TOKEN_KEY, token)
-        mode = 'deals'; toast('Telegram linked. Tap a deal to send it.')
-        return
-      }
-    } catch { /* keep waiting */ }
+      const r = await fetch(`${API}/pair`, { method: 'POST' })
+      code = (await r.json()).code || ''
+    } catch { code = '' }
+    if (mode !== 'pair' || session !== pairSession) return
+    pairCode = code; paint()
+    if (!code) return                               // no bot on the server: stay view-only
+    const t0 = Date.now()
+    while (mode === 'pair' && session === pairSession && Date.now() - t0 < PAIR_REFRESH) {
+      await new Promise((res) => setTimeout(res, 2000))
+      try {
+        const r = await fetch(`${API}/pair/${code}`)
+        if (r.status === 404) break                 // expired on the server — get a new code now
+        const j = await r.json()
+        if (j.paired && j.token) {
+          token = j.token; localStorage.setItem(TOKEN_KEY, token)
+          mode = 'deals'; toast('Telegram linked. Tap a deal to send it.')
+          return
+        }
+      } catch { /* keep waiting */ }
+    }
   }
 }
 

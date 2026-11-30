@@ -390,6 +390,33 @@ def demo_visit(headers, ip):
     return note_visit("demo", key, f"👀 Кто-то открыл демо очков (GitHub Pages, похоже — жюри) · язык браузера {lang}")
 
 
+PAIR_TTL = 600            # a code lives 10 minutes; the glasses ask for a fresh one by themselves (owner 30.11)
+PAIR_REPLY = {
+    "ok": "✅ Paired with your G2 glasses.\nTap a deal on the glasses — it lands here with a link to buy.\n\n"
+          "Choose what the glasses show: /settings",
+    "used": "✅ This code was already used — your glasses are paired.\nChoose what they show: /settings",
+    "expired": "⌛ This code has expired. The glasses already show a new one — send me that code.",
+    "none": "👓 TeleGift Glance\nOpen the app on your Even G2 and send me the 6-digit code it shows.",
+}
+
+
+def claim_code(chat, code):
+    """A message to the bot → "ok" (paired now), "used", "expired" (6 digits, but old or unknown) or "none" (no code)."""
+    if len(code) != 6:
+        return "none"
+    with _lock:
+        p = _pending.get(code)
+        if p and p["token"]:
+            return "used" if _pairs.get(p["token"]) == chat else "expired"
+        if not p or time.time() - p["at"] >= PAIR_TTL:
+            return "expired"
+        tok = secrets.token_hex(16)
+        p["token"] = tok
+        _pairs[tok] = chat
+        save_pairs()
+    return "ok"
+
+
 def bot_visit(m):
     """Somebody wrote to the bot for the first time (not the owner)."""
     who = m.get("from") or {}
@@ -441,21 +468,7 @@ def bot_loop():
                 code = re.sub(r"\D", "", text.replace("/start", ""))
                 if RELAY and text.startswith("/start") and len(code) != 6 and relay(u):
                     continue                              # a plain /start: TeleFeed's welcome with the "Open" button
-                with _lock:
-                    p = _pending.get(code) if len(code) == 6 else None
-                    if p and time.time() - p["at"] < 600 and not p["token"]:
-                        tok = secrets.token_hex(16)
-                        p["token"] = tok
-                        _pairs[tok] = chat
-                        save_pairs()
-                        ok = True
-                    else:
-                        ok = False
-                if ok:
-                    tg("sendMessage", {"chat_id": chat, "text": "✅ Paired with your G2 glasses.\nTap a deal on the glasses — it lands here with a link to buy.\n\n"
-                                                             "Choose what the glasses show: /settings"}, 15)
-                else:
-                    tg("sendMessage", {"chat_id": chat, "text": "👓 TeleGift Glance\nOpen the app on your Even G2 and send me the 6-digit code it shows."}, 15)
+                tg("sendMessage", {"chat_id": chat, "text": PAIR_REPLY[claim_code(chat, code)]}, 15)
         except Exception:
             time.sleep(3)
 
@@ -1319,7 +1332,7 @@ class H(BaseHTTPRequestHandler):
         if m:
             with _lock:
                 p = _pending.get(m.group(1))
-            if not p or time.time() - p["at"] > 600:
+            if not p or time.time() - p["at"] > PAIR_TTL:
                 return self._send(404, {"error": "expired"})
             return self._send(200, {"paired": bool(p["token"]), "token": p["token"]})
         self._send(404, {"error": "not found"})
@@ -1335,7 +1348,7 @@ class H(BaseHTTPRequestHandler):
             if not BOT:
                 return self._send(503, {"error": "bot not configured"})
             with _lock:
-                for c in [c for c, p in _pending.items() if time.time() - p["at"] > 600]:
+                for c in [c for c, p in _pending.items() if time.time() - p["at"] > PAIR_TTL + 3600]:   # keep an hour longer: «expired», not «unknown»
                     _pending.pop(c, None)
                 code = f"{random.SystemRandom().randrange(10**6):06d}"
                 _pending[code] = {"at": time.time(), "token": None}
