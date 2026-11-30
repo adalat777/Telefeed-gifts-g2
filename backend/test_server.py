@@ -214,6 +214,21 @@ class HttpTest(Base):
             server._pending[out["code"]]["token"] = "t1"
         self.assertEqual(self.get(f"/pair/{out['code']}")[1], {"paired": True, "token": "t1"})
 
+    def test_bot_tells_used_and_expired_codes(self):
+        """30.11 (owner): an old code gets «⌛ expired — send the new one», a used one «already paired»."""
+        _, out = self.post("/pair", {})
+        c = out["code"]
+        self.assertEqual(server.claim_code(777, "12"), "none")
+        self.assertEqual(server.claim_code(777, c), "ok")
+        self.assertEqual(server.claim_code(777, c), "used")
+        self.assertEqual(server.claim_code(888, c), "expired")       # someone else's used code
+        _, out2 = self.post("/pair", {})
+        with server._lock:
+            server._pending[out2["code"]]["at"] -= server.PAIR_TTL + 1
+        self.assertEqual(server.claim_code(777, out2["code"]), "expired")
+        self.assertEqual(self.get(f"/pair/{out2['code']}")[0], 404)
+        self.assertIn("expired", server.PAIR_REPLY["expired"])
+
     def test_detail_endpoint(self):
         code, det = self.get("/detail?c=Mirage%20Lamp&m=Fiery%20Leaf&b=Seal%20Brown")
         self.assertEqual(code, 200)
