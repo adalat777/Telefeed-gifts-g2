@@ -468,6 +468,9 @@ def bot_loop():
                 # 30.11 owner (ads launch): /terms, /paysupport, /support, /privacy are TeleFeed's (rules for a paid bot)
                 if RELAY and re.match(r"/(terms|paysupport|support|privacy)(@\w+)?\b", text) and relay(u):
                     continue
+                # 30.11 owner: a gift link (t.me/nft/…) — TeleFeed answers with a free appraisal
+                if RELAY and re.search(r"(?:t\.me|telegram\.me)/nft/[A-Za-z0-9]+-\d", text, re.I) and relay(u):
+                    continue
                 # 30.11: only digits are a pairing code — «/start ad_202611» (an ad tag) must reach TeleFeed, not pair glasses
                 arg = text[len("/start"):].strip() if text.startswith("/start") else text
                 code = re.sub(r"\D", "", arg) if re.fullmatch(r"[\d\s-]+", arg) else ""
