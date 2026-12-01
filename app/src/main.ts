@@ -595,7 +595,7 @@ function drawDeal(ctx: CanvasRenderingContext2D, d: Deal, pic: HTMLCanvasElement
     ry += 22
   }
   // button like "Buy" in the app
-  const label = d.sold ? 'Tap — next deal' : token ? 'Tap — send to Telegram' : 'Tap — link Telegram'
+  const label = d.sold ? 'Tap — next deal' : token || isDemo() ? 'Tap — send to Telegram' : 'Tap — link Telegram'
   ctx.font = `700 14px ${FONT}`
   const bw = ctx.measureText(label).width + 28
   rrect(ctx, rx, 222, bw, 26, 13); ctx.fillStyle = '#e8e8e8'; ctx.fill()
@@ -1026,7 +1026,7 @@ function drawDetail(ctx: CanvasRenderingContext2D, d: Deal, det: Detail | 'loadi
   }
   // watch button
   const on = watched.has(d.id)
-  const label = on ? '✓ Watching' : token ? 'Tap — watch this deal' : 'Tap — link Telegram'
+  const label = on ? '✓ Watching' : token || isDemo() ? 'Tap — watch this deal' : 'Tap — link Telegram'
   ctx.font = `700 13px ${FONT}`
   const bw = ctx.measureText(label).width + 26
   rrect(ctx, RX, 222, bw, 26, 13)
@@ -1189,7 +1189,8 @@ let deals: Deal[] = []
 let idx = 0
 let fresh = 0                     // new deals arrived while you were looking at an older one
 let token = localStorage.getItem(TOKEN_KEY) || ''
-let mode: 'pair' | 'deals' = token ? 'deals' : 'pair'
+// owner 1.12: the browser demo for the jury opens straight on the deals — no pairing code
+let mode: 'pair' | 'deals' = token || isDemo() ? 'deals' : 'pair'
 // glance → hold → card → hold → detail (chart, marketplaces) → hold → glance
 let view: 'glance' | 'card' | 'detail' | 'history' = 'glance'
 let asleep = false                               // quiet by default: the lens goes dark and wakes on a matching deal
@@ -1280,7 +1281,7 @@ function paint() {
       return c
     })
     if (!d.sold) playModel(d)
-    put(5, 'foot', tip || hint(d.sold ? 'tap: next deal   swipe: next' : `swipe up: next   tap: info   2×: ${watched.has(d.id) ? 'watching' : 'watch'}   hold: ${token ? 'send' : 'link'}`), tip ? 4 : HINT_COLOR)
+    put(5, 'foot', tip || hint(d.sold ? 'tap: next deal   swipe: next' : `swipe up: next   tap: info   2×: ${watched.has(d.id) ? 'watching' : 'watch'}   hold: ${token || isDemo() ? 'send' : 'link'}`), tip ? 4 : HINT_COLOR)
     return
   }
   if (view === 'history') {
@@ -1302,7 +1303,7 @@ function paint() {
     if (endMenu !== null && !tip) { put(5, 'foot', 'SWIPE: CHOOSE  ·  TAP: OK  ·  2×: FEED', HINT_COLOR); return }
     const atEnd = fpage > 0 && fullRows(fpage) > ROWS && fscroll + ROWS >= fullRows(fpage)
     const scrolls = fpage > 0 && fullRows(fpage) > ROWS
-    put(5, 'foot', tip || hint(`${scrolls ? `swipe down: ${atEnd ? 'from top' : 'more'}   ` : ''}${nextT}   2×: feed   hold: ${token ? 'send' : 'link'}`), tip ? 4 : HINT_COLOR)
+    put(5, 'foot', tip || hint(`${scrolls ? `swipe down: ${atEnd ? 'from top' : 'more'}   ` : ''}${nextT}   2×: feed   hold: ${token || isDemo() ? 'send' : 'link'}`), tip ? 4 : HINT_COLOR)
     return
   }
   if (view === 'detail') {
@@ -1436,6 +1437,7 @@ async function startPairing() {
 async function watchCurrent() {
   const d = deals[idx]
   if (!d) return
+  if (!token && isDemo()) { toast('Demo: on the glasses the bot will write if it gets cheaper or sells'); return }
   if (!token) { startPairing(); return }
   if (watched.has(d.id)) { toast('Already watching this lot'); return }
   try {
@@ -1450,6 +1452,7 @@ async function sendCurrent() {
   const d = deals[idx]
   if (!d) return
   if (d.sold) { if (idx < deals.length - 1) idx++; paint(); return }   // it is gone — go to the next one
+  if (!token && isDemo()) { toast('Demo: on the glasses this sends the deal to your Telegram'); return }
   if (!token) { startPairing(); return }
   toast('Sending to Telegram...', 4000)
   try {
@@ -1594,7 +1597,7 @@ bridge.onEvenHubEvent((event) => {
 })
 
 paint()
-if (mode === 'pair') startPairing()
+if (mode === 'pair' && !isDemo()) startPairing()
 poll()
 setInterval(poll, POLL_MS)
 setInterval(() => {
